@@ -33,6 +33,10 @@ import Readout from "@/app/components/brand/Readout"
 // ?checkout=1 (the magic-link return from JoinSheet) starts checkout for the
 // door's monthly price once the session is known; ?canceled=1 (Stripe's
 // cancel URL) shows "No charge was made".
+//
+// Studio rebrand (Dec 15, 2026): membership is open but no longer promoted.
+// MEMBERSHIP.status sits above the doors; checkout, the billing portal, the
+// legacy banner and the query handling above are unchanged and must stay so.
 
 const PRICES = getActivePrices()
 const SURFACE = "pricing"
@@ -267,6 +271,17 @@ export default function PricingPage() {
               No sponsors · No referral fees · Cancel in two clicks
             </Readout>
 
+            {/* Studio rebrand status note: membership works as it did */}
+            <p role="note" className="mt-8 max-w-2xl border border-night-line-2 px-5 py-4 text-sm leading-relaxed text-night-ink-2">
+              {MEMBERSHIP.status.text}{" "}
+              <Link
+                href={MEMBERSHIP.status.link.href}
+                className="font-semibold text-white underline underline-offset-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F83]"
+              >
+                {MEMBERSHIP.status.link.label}
+              </Link>
+            </p>
+
             {canceled && (
               <p role="status" className="mt-8 max-w-2xl border border-night-line-2 px-5 py-3 text-sm text-white">
                 No charge was made
@@ -281,7 +296,7 @@ export default function PricingPage() {
                     You are on a legacy plan:{" "}
                     {LEGACY_PLAN_LABELS[currentPlan] || currentPlan}.
                   </span>{" "}
-                  Keep using it for as long as you like — nothing below affects
+                  Keep using it for as long as you like. Nothing below affects
                   your existing subscription or billing.
                 </p>
               </div>
@@ -392,7 +407,7 @@ export default function PricingPage() {
               ))}
             </ul>
             <Link
-              href="/#start"
+              href="/tools#clear-path"
               className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F766E] hover:text-[#115E59]"
             >
               {MEMBERSHIP.secondary}

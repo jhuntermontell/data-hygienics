@@ -15,8 +15,8 @@ export default function HowWeWork() {
               Advice with no strings attached
             </h2>
             <p className="mt-3 text-lg leading-relaxed text-[#475569]">
-              We research first, then tell you what to do. Our own business tools are the only thing we sell. We
-              take no referral fees, use no affiliate links and accept no sponsors.
+              We research first, then tell you what to do. Hunter Montell sells his own time and his own tools, and
+              nothing of anyone else&apos;s. We take no referral fees, use no affiliate links and accept no sponsors.
             </p>
           </div>
           <div className="lg:col-span-5">

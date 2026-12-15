@@ -5,12 +5,51 @@ import Link from "next/link"
 import { ArrowRight, Loader2 } from "lucide-react"
 import { normalizeDomain, normalizeSelector, DOMAIN_ERRORS } from "@/lib/email-check/domain"
 import { explain, formatCheckedAt, STATE_LABELS, LINKS } from "@/lib/email-check/explain"
+import { EMAIL_CHECK_NEXT_STEP } from "@/lib/content/free-tools"
 
 // The free email spoofing check. The domain goes to /api/email-check in a POST
 // body and the answer comes back as plain data; explain() turns it into words
 // here. Nothing is saved in the browser either.
 
 const FOCUS_RING = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+
+// Whether a result has a gap worth fixing, which is when the studio's
+// next-step line shows (plan 5.8). Reads the same result fields explain()
+// reads, and runs in memory only: nothing is stored or sent.
+//
+// A gap is a record that leaves mail forged in your name deliverable, or one
+// receivers can't use:
+//   SPF    none published; more than one; ending in +all or ?all, or with no
+//          all and no redirect; over the 10-lookup limit; broken syntax
+//   DMARC  none published (or inherited); more than one; not valid; the
+//          policy that applies is p=none, including a policy assumed as none
+// Not a gap: DKIM (a check without the selector can't prove it missing),
+// anything we couldn't check, ~all or -all, p=quarantine or p=reject at any
+// pct, and a missing report address on its own. A domain not in DNS gets no
+// line.
+function hasGap(result) {
+  if (!result?.exists) return false
+  const { spf, dmarc } = result
+
+  if (spf?.status === "not_found") return true
+  if (spf?.status === "found") {
+    if (spf.problems?.includes("multiple_records")) return true
+    const parsed = spf.parsed
+    if (parsed?.all === "pass" || parsed?.all === "neutral") return true
+    if (["no_all", "too_many_lookups", "syntax"].some((problem) => parsed?.problems?.includes(problem))) return true
+  }
+
+  if (dmarc?.status === "not_found") return true
+  if (dmarc?.status === "found") {
+    if (dmarc.problems?.includes("multiple_records")) return true
+    const parsed = dmarc.parsed
+    if (!parsed?.valid) return true
+    const policy = dmarc.inherited && parsed.subdomainPolicy ? parsed.subdomainPolicy : parsed.policy
+    if (policy === "none") return true
+  }
+
+  return false
+}
 
 export default function EmailCheck() {
   const [domain, setDomain] = useState("")
@@ -58,7 +97,7 @@ export default function EmailCheck() {
         setStatus(report ? "done" : "idle")
         return
       }
-      setReport(explain(data.result))
+      setReport({ ...explain(data.result), gap: hasGap(data.result) })
       setStatus("done")
     } catch {
       setError({ field: "form", message: "We couldn't reach the check. Check your connection and try again." })
@@ -194,6 +233,21 @@ function Report({ report, headingId, headingRef }) {
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>
+      ) : null}
+
+      {/* The studio's next step, only on a result with a gap (hasGap above).
+          Prefetch is off, so showing the line makes no request. */}
+      {report.gap ? (
+        <p className="mt-6 text-[0.9375rem] leading-relaxed text-[#334155]">
+          {EMAIL_CHECK_NEXT_STEP.text}{" "}
+          <Link
+            href={EMAIL_CHECK_NEXT_STEP.link.href}
+            prefetch={false}
+            className={`font-semibold text-[#1D4ED8] underline underline-offset-4 hover:text-[#1E40AF] rounded-sm ${FOCUS_RING}`}
+          >
+            {EMAIL_CHECK_NEXT_STEP.link.label}
+          </Link>
+        </p>
       ) : null}
     </div>
   )
