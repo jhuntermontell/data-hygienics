@@ -46,3 +46,9 @@ next-env.d.ts
 # Claude Code session-local files
 .claude/settings.local.json
 .claude/worktrees/
+
+# Owner's private planning notes, sales documents and drafts (this repo is public)
+/private/
+/data-hygienics-plan.md
+/linkedin-profile-*.md
+/tune-up-*.html

@@ -385,6 +385,7 @@ The brand personality in `design/brand-book/personality.md` (merged October 2026
 | This plan governs over the October pivot and the household roadmap; insurance layer and vendor facts return, legal track returns with the 17-control baseline, MSP stays paused | Decided Nov 4, 2026 |
 | Household work (Clear Path, Threat Check, Home map, Watch phase one) stays free and gets finished; no new household paid offer in 2027 | Decided Nov 4, 2026 |
 | The October 2026 brand personality stays; this appendix's design section is corrected to match | Decided Nov 4, 2026 |
+| Ministry Tech & Security Tune-Up runs as a 90-day test on one page (`/ministries`): hands-on, fixed-price help for churches and ministries, beside the platform. This plan still governs everything else: no change to the homepage, the navbar, the Verified roadmap or any product. Verified is never issued to an organization that received hands-on work. Review by Mar 15, 2027: keep it if at least one ministry has paid, otherwise remove the page and its links | Test, decided Dec 15, 2026 |
 
 ### Glossary
 

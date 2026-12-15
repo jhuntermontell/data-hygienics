@@ -48,6 +48,7 @@ Next.js 16 App Router, React 19, JavaScript (no TypeScript), Tailwind CSS v4, fr
 - Research library: `/threats`, `/threats/[slug]`, `/guides`, `/guides/[slug]`, `/digital-sovereignty/[slug]` (explainers), `/toolkit`, `/glossary`, `/controls`, `/controls/[slug]`
 - Business tools: `/tools`, `/tools/cyber-audit/*`, `/tools/policies/*`, `/tools/ir-plan/*`, `/pricing`
 - Company: `/about`, `/how-it-works` ("How we work"), `/contact`, `/privacy`, `/terms`
+- Ministry Tune-Up: `/ministries`, one page for a hands-on, fixed-price service for churches and ministries, run as a 90-day test from Dec 15, 2026 (key decisions log in the business plan). Copy and prices live in `lib/content/tune-up.js`. It is linked from the footer's Company column, the Business hub and the About page, and stays out of the navbar, the menu and the homepage. It carries no statistics, and it never names Verified.
 - Retired URLs 301 in `next.config.mjs` (`/vendors*`, `/vendor-reviews`, `/tools/vendor-scorecard*` to `/toolkit`; `/threats/legal` to `/threats`; `/why-data-hygienics` to `/how-it-works`; `/start` and `/path` to `/`).
 
 ## Content system

@@ -133,6 +133,13 @@ export default function About() {
             <p className="text-[#475569] text-base">
               If security landed in your lap, at home or at work, this was built for you.
             </p>
+            <p className="mt-3 text-[#475569] text-base">
+              For churches and ministries, Hunter also does the work in person through the{" "}
+              <Link href="/ministries" className="font-semibold text-[#1D4ED8] underline underline-offset-2 hover:text-[#1E40AF]">
+                Ministry Tech &amp; Security Tune-Up
+              </Link>
+              .
+            </p>
           </div>
         </section>
 
