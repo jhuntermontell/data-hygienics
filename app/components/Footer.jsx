@@ -1,12 +1,15 @@
 import Link from "next/link"
 import Image from "next/image"
 import { FOOTER_COLUMNS, SITE } from "@/lib/site"
+import { STUDIO } from "@/lib/content/studio"
 import FoldRule from "./brand/FoldRule"
 import Readout from "./brand/Readout"
 
 // The footer is a night surface (design/brand-book/personality.md): the
-// white lockup, the independence rule as a readout, and the link columns from
-// lib/site.js FOOTER_COLUMNS under mono labels.
+// white lockup, the tagline, the studio's legal name and home, the
+// independence rule as a readout, and the five link columns from lib/site.js
+// FOOTER_COLUMNS (Studio, Free tools, Library, Members, Company) under mono
+// labels.
 export default function Footer() {
   const year = new Date().getFullYear()
 
@@ -21,9 +24,12 @@ export default function Footer() {
               <Image src="/brand/logo-horizontal-white.svg" alt="Data Hygienics" width={919} height={220} unoptimized className="h-10 w-auto" />
             </Link>
             <p className="mt-6 font-display font-semibold text-[1.375rem] leading-tight tracking-[-0.01em]">{SITE.tagline.replace(/\.$/, "")}</p>
+            <p className="mt-2 text-[0.9375rem] text-night-ink">
+              {STUDIO.legalName} · {STUDIO.place}
+            </p>
             <p className="mt-3 text-[0.9375rem] leading-relaxed text-night-ink-2">
-              The independent field guide to living and working securely alongside AI, for households and small
-              businesses.
+              {STUDIO.kicker} for churches, nonprofits and small businesses, with free tools and guides he built and
+              maintains.
             </p>
             <Readout tone="night" className="mt-5">
               No sponsors · No referral fees · No affiliate links
