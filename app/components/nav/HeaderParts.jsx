@@ -5,8 +5,7 @@ import { NAV } from "@/lib/site"
 
 // The Start a project door: the one outlined action in the header and the
 // menu sheet, on every page, signed in or not. It always reads NAV.project
-// and takes no label (Overlay.jsx still passes the old Threat Check label,
-// which is ignored). The arrow shows from 640px; from 360px to 639px only the
+// and takes no label. The arrow shows from 640px; from 360px to 639px only the
 // label fits beside the wordmark; below 360px only the arrow shows and the
 // label stays for screen readers.
 export function DoorLink({ tone = "day", onClick, current = false }) {

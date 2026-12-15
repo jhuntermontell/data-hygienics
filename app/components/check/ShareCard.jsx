@@ -143,7 +143,8 @@ export default function ShareCard({ title, chip, sayThis, url, tone = "home" }) 
 }
 
 // The one chip into the Path at the end of a verdict. It is a Path chip, so
-// it reports chip_clicked like the front door's chips do.
+// it reports chip_clicked (the old homepage front door's chips, removed in
+// the studio rebrand, reported it too).
 export function PathChipLink({ href, audience, value, from, className, children }) {
   return (
     <Link href={href} onClick={() => track(EVENTS.chipClicked, { audience, value, from })} className={className}>

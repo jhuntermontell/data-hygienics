@@ -10,7 +10,7 @@ import { NightSection, DaySection } from "@/app/components/brand/Surface"
 import { libraryMetadata } from "@/app/components/libraryHelpers"
 import ContactPaths from "@/app/components/studio/ContactPaths"
 import { breadcrumbSchema } from "@/lib/schema"
-import { CONTACT, LOGIN_BANDS, OFFERS, STUDIO } from "@/lib/content/studio"
+import { LOGIN_BANDS, OFFERS, STUDIO } from "@/lib/content/studio"
 import { SERVICES } from "@/lib/content/services"
 import { fillDeep, formatUsd, formatUsdRange } from "@/lib/studio"
 
@@ -46,13 +46,14 @@ const TH = "readout-label text-day-readout font-normal pb-3 border-b border-[#E2
 const ORDER = ["tuneUp", "carePlan", "websites", "aiGroundRules"]
 const rankOf = (key) => String(ORDER.indexOf(key) + 1).padStart(2, "0")
 
-// A call to action names an offer key; the intake link comes from that
-// offer, so the ?for= value is never typed. No offer means the plain form.
-function intakeHref(offerKey) {
-  if (!offerKey) return CONTACT.formPath
-  const href = OFFERS[offerKey]?.intakeHref
-  if (!href) throw new Error(`/services: offer "${offerKey}" has no intakeHref`)
-  return href
+// A call to action names an offer key, and the intake link comes from that
+// offer. A link with no offer uses its own `href`, or else the form tagged
+// ?for=services (SERVICES.intakeHref).
+function intakeHref({ offer, href } = {}) {
+  if (!offer) return href || SERVICES.intakeHref
+  const offerHref = OFFERS[offer]?.intakeHref
+  if (!offerHref) throw new Error(`/services: offer "${offer}" has no intakeHref`)
+  return offerHref
 }
 
 // "$2,500 to $4,500", plus "a month" for a monthly range.
@@ -109,7 +110,7 @@ function CtaRow({ id, cta, className = "" }) {
         {cta.links.map((link, i) => (
           <Link
             key={link.label}
-            href={intakeHref(link.offer)}
+            href={intakeHref(link)}
             aria-describedby={leadId}
             className={`${BUTTON} ${i === 0 ? BUTTON_PRIMARY : BUTTON_SECONDARY}`}
           >
@@ -154,7 +155,7 @@ export default function ServicesPage() {
           <p className="mt-7 max-w-2xl text-lg sm:text-[1.1875rem] leading-relaxed text-night-ink-2">{hero.lede}</p>
           <div className="mt-9">
             <Link
-              href={CONTACT.formPath}
+              href={SERVICES.intakeHref}
               className={`${BUTTON} bg-white text-[#0F172A] hover:bg-[#F1F5F9]`}
             >
               {hero.primary.label}
@@ -419,7 +420,7 @@ export default function ServicesPage() {
             {closing.heading}
           </h2>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-night-ink-2">{closing.body}</p>
-          <ContactPaths tone="night" className="mt-10" formHref={CONTACT.formPath} formLabel={closing.primary.label} />
+          <ContactPaths tone="night" className="mt-10" formHref={SERVICES.intakeHref} formLabel={closing.primary.label} />
         </NightSection>
       </main>
       <Footer />

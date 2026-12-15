@@ -3,13 +3,12 @@ import { useEffect, useRef } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { X } from "lucide-react"
-import { NAV } from "@/lib/site"
 import { DoorLink } from "./HeaderParts"
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 // A full-screen navy sheet for the menu and the search. It keeps its own
-// header row (wordmark, the Threat Check door, Close), traps focus while
+// header row (wordmark, the Start a project door, Close), traps focus while
 // open, closes on Escape, locks page scroll, and returns focus to whatever
 // opened it. `initialFocus` is a ref to focus on open (the search field).
 export default function Overlay({ id, label, open, onClose, initialFocus, children }) {
@@ -80,7 +79,7 @@ export default function Overlay({ id, label, open, onClose, initialFocus, childr
             <Image src="/brand/logo-horizontal-white.svg" alt="Data Hygienics" width={919} height={220} unoptimized className="h-7 sm:h-9 w-auto" />
           </Link>
           <div className="ml-auto flex items-center gap-2">
-            <DoorLink tone="night" onClick={onClose} label={NAV.door.label} />
+            <DoorLink tone="night" onClick={onClose} />
             <button
               type="button"
               onClick={onClose}

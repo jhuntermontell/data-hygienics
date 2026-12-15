@@ -6,7 +6,7 @@ import { SITE } from "@/lib/site"
 // itself is a client component (checkout, promo codes, the join sheet).
 //
 // Since the studio rebrand membership is open but not promoted: the page is
-// noindex (and leaves the sitemap in Wave 4), but it never moves, renames or
+// noindex and out of the sitemap (app/sitemap.js), but it never moves, renames or
 // redirects. The join sheet's magic link returns to
 // /pricing?door=<door>&checkout=1, Stripe's cancel URL is /pricing?canceled=1,
 // and lib/utils/safe-redirect.js allows /pricing.

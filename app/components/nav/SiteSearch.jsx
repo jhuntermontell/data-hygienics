@@ -130,7 +130,7 @@ export default function SiteSearch({ open, onClose }) {
             <p className="font-display font-semibold text-[2rem] sm:text-[3rem] leading-[1.05] tracking-[-0.02em]">Nothing by that name yet</p>
             <p className="mt-3 text-[1.0625rem] text-night-ink-2">
               If something just happened, start with the{" "}
-              <Link href={NAV.door.href} onClick={onClose} className="text-white underline underline-offset-4">
+              <Link href={NAV.threatCheck.href} onClick={onClose} className="text-white underline underline-offset-4">
                 Threat Check
               </Link>
               .
@@ -142,7 +142,7 @@ export default function SiteSearch({ open, onClose }) {
         )}
         {searching && groups.length ? (
           <Link
-            href={NAV.door.href}
+            href={NAV.threatCheck.href}
             onClick={onClose}
             className="mt-10 inline-flex items-center gap-1.5 text-sm font-semibold text-white underline underline-offset-4 decoration-night-line-2 hover:decoration-white"
           >

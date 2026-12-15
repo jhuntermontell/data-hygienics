@@ -73,7 +73,8 @@ export function entryMetadata(entry) {
 export const SITE_OG_CARD = {
   eyebrow: SITE.kicker,
   title: SITE.tagline.replace(/\.$/, ""),
-  line: "The independent field guide to living and working securely alongside AI, for households and small businesses.",
+  // The studio's supporting line (studio plan of Dec 15, 2026, section 1).
+  line: "Hunter finds every account your church, nonprofit or small business runs on, puts each one in your organization's name, and locks it down.",
   tone: "home",
 }
 
