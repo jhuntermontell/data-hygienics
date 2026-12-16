@@ -17,8 +17,9 @@ import { ABOUT } from "@/lib/content/about"
 // About Hunter Montell, in the first person. Copy lives in
 // lib/content/about.js; the shared facts (the AI paragraph, capacity,
 // response promise, credentials, access rules) come from
-// lib/content/studio.js. Eight sections: who, the story, what he kept seeing,
-// how he uses AI, how he works, background, the free tools, and the ask.
+// lib/content/studio.js. Nine sections: who, the story, what he kept seeing,
+// how he uses AI, how he works, background, the free tools, the faith
+// statement (third person on purpose, see ABOUT.faith), and the ask.
 //
 // Unconfirmed facts: the specific background (story.confirmed and
 // PERSON.background) renders only when PERSON.factsConfirmed is true, or in
@@ -59,7 +60,7 @@ function Bullet() {
 }
 
 export default function About() {
-  const { hero, story, seeing, ai, howIWork, background, library, closing } = ABOUT
+  const { hero, story, seeing, ai, howIWork, background, library, faith, closing } = ABOUT
 
   return (
     <>
@@ -275,6 +276,19 @@ export default function About() {
                 {library.secondary.label}
               </Link>
             </div>
+          </div>
+        </DaySection>
+
+        {/* Faith: the company's statement, in the third person on purpose */}
+        <DaySection field aria-labelledby="faith-label" className="py-16 sm:py-20 border-t border-[#E2E8F0]">
+          <div className="max-w-3xl">
+            <FoldRule />
+            <Readout as="h2" id="faith-label" label className="mt-7">
+              {faith.label}
+            </Readout>
+            <p className="mt-4 font-display font-medium text-[1.375rem] sm:text-[1.75rem] leading-snug tracking-[-0.01em] text-[#0F172A] text-balance">
+              {faith.body}
+            </p>
           </div>
         </DaySection>
 

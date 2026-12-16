@@ -37,7 +37,10 @@ import { deliverInquiry, emailConfig } from "@/lib/intake/email"
 //   3. deliverInquiry() in lib/intake/email.js: email Hunter first, then
 //      insert the row with the service-role client whatever the email did,
 //      then (after the response) the auto-reply. It succeeds if either the
-//      email or the row worked and logs loudly when one failed.
+//      email or the row worked and logs loudly when one failed. If the
+//      database doesn't have the ref, heard_from and sensitive_data columns
+//      yet (supabase/migrations/20261216_project_inquiries_ref.sql), the row
+//      is stored without them and a warning names the migration to run.
 //   4. Only when both failed does the visitor get an error (503). The form
 //      then shows Hunter's plain email address and keeps their answers.
 //
@@ -69,7 +72,10 @@ function timeoutFetch(input, init = {}) {
   return fetch(input, { ...init, signal: init.signal || AbortSignal.timeout(DB_TIMEOUT_MS) })
 }
 
-// Returns { ok: true } or { ok: false, error }. Never throws.
+// Returns { ok: true } or { ok: false, error, code }. Never throws. `code` is
+// PostgREST's or Postgres's error code, so deliverInquiry() can tell a
+// missing column (a database older than the latest migration) from any other
+// failure and retry without the newest columns.
 async function insertRow(row) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -80,7 +86,7 @@ async function insertRow(row) {
       global: { fetch: timeoutFetch },
     })
     const { error } = await supabase.from("project_inquiries").insert(row)
-    if (error) return { ok: false, error: `${error.code || "error"}: ${error.message}` }
+    if (error) return { ok: false, error: `${error.code || "error"}: ${error.message}`, code: error.code || null }
     return { ok: true }
   } catch (error) {
     return { ok: false, error: error?.name === "TimeoutError" ? "Supabase did not answer in time" : error?.message || String(error) }

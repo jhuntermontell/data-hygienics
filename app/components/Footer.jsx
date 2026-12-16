@@ -1,5 +1,6 @@
 import Link from "next/link"
 import Image from "next/image"
+import { ArrowUpRight } from "lucide-react"
 import { FOOTER_COLUMNS, SITE } from "@/lib/site"
 import { STUDIO } from "@/lib/content/studio"
 import FoldRule from "./brand/FoldRule"
@@ -10,8 +11,13 @@ import Readout from "./brand/Readout"
 // studio's legal name and home, the independence rule as a readout
 // (STUDIO.independenceReadout, the same words /about uses), and the five link
 // columns from lib/site.js FOOTER_COLUMNS (Studio, Free tools, Library,
-// Members, Company) under mono labels. The bottom bar carries the copyright
-// in the LLC's name and one line about the library's research.
+// Members, Company) under mono labels. A link marked `external` (the LinkedIn
+// follow link in Company, from SOCIAL in lib/site.js) opens in a new tab. The
+// bottom bar carries the copyright in the LLC's name and one line about the
+// library's research.
+const COLUMN_LINK =
+  "text-[0.9375rem] text-night-ink-2 hover:text-white hover:underline underline-offset-4 transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F83]"
+
 export default function Footer() {
   const year = new Date().getFullYear()
 
@@ -48,12 +54,17 @@ export default function Footer() {
                 <ul className="space-y-2.5 list-none p-0 m-0">
                   {column.links.map((link) => (
                     <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        className="text-[0.9375rem] text-night-ink-2 hover:text-white hover:underline underline-offset-4 transition-colors rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F83]"
-                      >
-                        {link.label}
-                      </Link>
+                      {link.external ? (
+                        <a href={link.href} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 ${COLUMN_LINK}`}>
+                          {link.label}
+                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span className="sr-only"> (opens in a new tab)</span>
+                        </a>
+                      ) : (
+                        <Link href={link.href} className={COLUMN_LINK}>
+                          {link.label}
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>

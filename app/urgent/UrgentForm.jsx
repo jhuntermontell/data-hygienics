@@ -6,6 +6,7 @@ import { CONTACT } from "@/lib/content/studio"
 import { URGENT } from "@/lib/content/urgent"
 import { URGENT_QUESTIONS } from "@/lib/intake/fields"
 import { HONEYPOT_FIELD } from "@/lib/intake/validate"
+import { currentRef } from "@/app/components/RefCapture"
 
 // The short form at the end of /urgent (studio plan section 6, block 7):
 // name, email or phone, and one line about what happened. It posts to
@@ -76,6 +77,9 @@ export default function UrgentForm() {
         body: JSON.stringify({
           kind: "urgent",
           ...values,
+          // The first-touch link tag (app/components/RefCapture.jsx), if any; the
+          // server checks its shape again before storing it.
+          ref: currentRef() || undefined,
           [HONEYPOT_FIELD]: trap,
           elapsed_ms: openedAt.current === null ? undefined : Math.round(performance.now() - openedAt.current),
         }),
