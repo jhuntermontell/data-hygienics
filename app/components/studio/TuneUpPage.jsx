@@ -34,7 +34,10 @@ import { fill, fillDeep, formatUsd } from "@/lib/studio"
 //                    outOfScope: { title, items[] }, notes: [{ title, body }] }
 //                  How accounts are found and where the work stops (strategy
 //                  decision of Dec 16, 2026), so no page promises "every account".
-//   deliverables   { eyebrow, heading, items: [{ title, body }] }
+//   deliverables   { eyebrow, heading, items: [{ title, body }], sample?: { label, href, note } }
+//                  `sample` links a one-page PDF of a fictional organization's
+//                  account map (public/samples/), so a visitor can see the
+//                  deliverable before booking.
 //   rules          { eyebrow, heading, items[], readout }
 //   price          { eyebrow, heading, notes[], body[], founding?, needs: { title, items[] }, excluded: { title, body } }
 //   who            { eyebrow, heading, body[], link?, readout }
@@ -265,6 +268,20 @@ export default function TuneUpPage({ content }) {
               </div>
             ))}
           </div>
+          {deliverables.sample ? (
+            <p className="mt-10 flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1">
+              <a
+                href={deliverables.sample.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`group inline-flex items-center gap-2 text-[15px] font-semibold text-[#1D4ED8] underline underline-offset-4 decoration-[#1D4ED8]/30 hover:decoration-[#1D4ED8] ${FOCUS}`}
+              >
+                {deliverables.sample.label}
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+              </a>
+              <span className="text-sm text-[#475569]">{deliverables.sample.note}</span>
+            </p>
+          ) : null}
         </DaySection>
 
         {/* The ground rules */}
