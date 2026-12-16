@@ -3,9 +3,10 @@ import { DaySection } from "@/app/components/brand/Surface"
 import { OFFERS } from "@/lib/content/studio"
 import { ArrowLink, H2 } from "./HomeParts"
 
-// 3. The two Tune-Ups as large cards, then the offers that follow a Tune-Up
-// as a row of smaller ones. Names, imperatives, audiences and links come from
-// OFFERS (lib/content/studio.js); the price lines arrive already filled.
+// 3. The two Tune-Ups as large cards under a line that says what a Tune-Up
+// is, then the other offers as a row of smaller ones. Names, imperatives,
+// audiences and links come from OFFERS (lib/content/studio.js); the price
+// lines arrive already filled.
 
 function offerFor(key) {
   const offer = OFFERS[key]
@@ -19,6 +20,7 @@ export default function HomeOffers({ offers }) {
       <h2 id="offers-heading" className={H2}>
         {offers.heading}
       </h2>
+      {offers.lede ? <p className="mt-5 max-w-2xl text-[#475569] text-lg leading-relaxed">{offers.lede}</p> : null}
       <ul className="mt-10 grid gap-6 md:grid-cols-2 list-none p-0 m-0">
         {offers.doors.map((door) => {
           const offer = offerFor(door.offer)

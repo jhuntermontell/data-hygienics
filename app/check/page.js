@@ -9,9 +9,9 @@ import { collectionPageSchema, breadcrumbSchema } from "@/lib/schema"
 import { verdicts } from "@/lib/verdicts"
 import { hrefFor } from "@/lib/content"
 
-const TITLE = "Threat Check: is that text, call or email real? | Data Hygienics"
+const TITLE = "Threat Check: is that message real? | Data Hygienics"
 const DESCRIPTION =
-  "Threat Check: got a text, call or email that doesn't feel right? Pick what happened and get a calm, two-minute answer: what to do, who to tell, and one rule to keep."
+  "Got a text, call or email that doesn't feel right? Pick what happened and get a calm, two-minute answer: what to do, who to tell, and one rule to keep."
 
 export const metadata = libraryMetadata({ title: TITLE, description: DESCRIPTION, path: "/check" })
 
@@ -57,7 +57,7 @@ export default function CheckPage() {
               Not on the list?
             </h2>
             <p className="text-[#475569] text-[15px] leading-relaxed">
-              One rule covers most of them: don&apos;t use the link or number in the message. Reach the person or
+              One rule covers most scams: don&apos;t use the link or number in the message. Reach the person or
               company on a number, app or website you already have. If money has already gone, call your bank first,
               then tell the Federal Trade Commission at{" "}
               <a

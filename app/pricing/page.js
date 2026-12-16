@@ -10,8 +10,10 @@ import { SITE } from "@/lib/site"
 // redirects. The join sheet's magic link returns to
 // /pricing?door=<door>&checkout=1, Stripe's cancel URL is /pricing?canceled=1,
 // and lib/utils/safe-redirect.js allows /pricing.
-const title = `${MEMBERSHIP.name} | ${SITE.name}`
-const description = `${MEMBERSHIP.subhead} Home from $${MEMBERSHIP.prices.home.monthly} a month, business from $${MEMBERSHIP.prices.business.monthly}. Cancel any time.`
+// The title doesn't repeat the brand ("Data Hygienics Membership | Data
+// Hygienics"), and the description stays under 155 characters.
+const title = `Membership | ${SITE.name}`
+const description = `Ask answers from our published research and shows you the page. Home from $${MEMBERSHIP.prices.home.monthly} a month, business from $${MEMBERSHIP.prices.business.monthly}. Cancel any time.`
 
 export const metadata = {
   title,

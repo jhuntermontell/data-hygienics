@@ -184,7 +184,8 @@ export default function EmailCheck() {
         ) : null}
 
         <p className="mt-5 text-[0.875rem] text-[#64748B]">
-          This reads public DNS records only. It sees nothing inside your mailbox, and we don&apos;t store the domain you check.
+          This reads only your domain&apos;s public DNS records, the settings anyone on the internet can look up. It sees
+          nothing inside your mailbox, and we don&apos;t store the domain you check.
         </p>
       </form>
 

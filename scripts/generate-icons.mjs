@@ -150,7 +150,7 @@ async function buildOgImage(outPath) {
   <rect x="${tileX}" y="${tileY}" width="${tile}" height="${tile}" rx="44" fill="#FFFFFF"/>
   <g transform="translate(${tileX + 32} ${tileY + 32}) scale(${(tile - 64) / 400})">${innerSvg(mark, "og-mark")}</g>
   <g transform="translate(${textX - 12} ${H / 2 - wordH + 8}) scale(${wordW / word.w})">${innerSvg(wordmark, "og-word")}</g>
-  ${outlinedText("Live securely alongside AI.", { x: textX, baseline: H / 2 + 62, size: 38, fill: "#CBD5E1" })}
+  ${outlinedText("Know who holds your keys", { x: textX, baseline: H / 2 + 62, size: 38, fill: "#CBD5E1" })}
   <rect x="${textX}" y="${H / 2 + 104}" width="56" height="6" rx="3" fill="#0F8F83"/>
 </svg>`
 

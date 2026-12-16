@@ -3,13 +3,15 @@ import { DaySection } from "@/app/components/brand/Surface"
 import { WORK } from "@/lib/content/work"
 import { ArrowLink, DraftNote, H2, SHOW_DRAFTS } from "./HomeParts"
 
-// 6. Work a visitor can open for themselves. The client projects and their
-// permission flags come from lib/content/work.js, the same entries /work
-// lists, so one `approved` flag decides both pages. Each project that isn't
-// the studio's own shows once it is approved (or in local review with
+// 6. Client work a visitor can open for themselves. The client projects and
+// their permission flags come from lib/content/work.js, the same entries
+// /work lists, so one `approved` flag decides both pages. Each project that
+// isn't the studio's own shows once it is approved (or in local review with
 // NEXT_PUBLIC_SHOW_DRAFTS=1, under the draft note), worded by its card in
-// lib/content/studio-home.js. The free tools card always shows, so the
-// section stands with one card or three.
+// lib/content/studio-home.js. While none may show, the section renders
+// nothing and app/page.js hands its "See the work" link to the free tools
+// band instead (homeWorkVisible). The free tools have their own section right
+// after this one, so they get no card here.
 
 const GRID = {
   1: "max-w-md",
@@ -18,6 +20,10 @@ const GRID = {
 }
 
 const CLIENT_PROJECTS = WORK.projects.items.filter((project) => !project.own)
+const VISIBLE_PROJECTS = CLIENT_PROJECTS.filter((project) => Boolean(project.approved) || SHOW_DRAFTS)
+
+// True when at least one client project may show, so the section renders.
+export const homeWorkVisible = VISIBLE_PROJECTS.length > 0
 
 // A homepage card for a project that /work doesn't list would never show, so
 // a stale or mistyped key fails the build instead of vanishing.
@@ -30,7 +36,8 @@ function checkCardKeys(cards) {
 
 export default function HomeWork({ work }) {
   checkCardKeys(work.cards)
-  const projects = CLIENT_PROJECTS.filter((project) => Boolean(project.approved) || SHOW_DRAFTS).map((project) => {
+  if (!homeWorkVisible) return null
+  const cards = VISIBLE_PROJECTS.map((project) => {
     const card = work.cards?.[project.key]
     return {
       key: project.key,
@@ -41,7 +48,6 @@ export default function HomeWork({ work }) {
       href: project.link.href,
     }
   })
-  const cards = [...projects, { key: "tools", ...work.tools }]
 
   return (
     <DaySection aria-labelledby="work-heading" className="py-16 sm:py-24">

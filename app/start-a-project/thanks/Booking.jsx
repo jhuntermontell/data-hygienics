@@ -191,7 +191,7 @@ export default function Booking({ cal }) {
       <NightSection aria-labelledby="thanks-title" className="pt-28 sm:pt-32 pb-12 sm:pb-16">
         <FoldRule tone="night" draw />
         <Readout tone="night" label className="mt-7">
-          Sent to Hunter
+          Sent to Hunter Montell
         </Readout>
         <h1
           id="thanks-title"
@@ -206,7 +206,7 @@ export default function Booking({ cal }) {
         ) : null}
         {notSure ? (
           <p className="mt-3 max-w-2xl text-lg leading-relaxed text-night-ink-2">
-            This call is for sorting out the problem, not for selling you anything.
+            The free call is for sorting out the problem, not for selling you anything.
           </p>
         ) : null}
         {!calendarOn ? (

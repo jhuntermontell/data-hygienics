@@ -5,8 +5,9 @@ import ContactPaths from "@/app/components/studio/ContactPaths"
 import { H2 } from "./HomeParts"
 
 // 9. The ask: the contact paths side by side (the form, call or text once
-// CONTACT.phone is set, and email), the response readout ContactPaths adds,
-// then one quiet line for anyone with a problem happening now.
+// CONTACT.phone is set, and email), the response and capacity readout
+// ContactPaths adds, then one quiet line for anyone with a problem happening
+// now.
 export default function HomeClosing({ closing }) {
   return (
     <NightSection aria-labelledby="closing-heading" className="py-16 sm:py-24">
@@ -17,7 +18,13 @@ export default function HomeClosing({ closing }) {
         </h2>
         <p className="mt-4 text-lg leading-relaxed text-night-ink-2">{closing.body}</p>
       </div>
-      <ContactPaths tone="night" className="mt-10" formHref={closing.form.href} formLabel={closing.form.label} />
+      <ContactPaths
+        tone="night"
+        className="mt-10"
+        formHref={closing.form.href}
+        formLabel={closing.form.label}
+        showCapacity
+      />
       <p className="mt-8 text-[15px] text-night-ink-2">
         {closing.urgent.lead}{" "}
         <Link

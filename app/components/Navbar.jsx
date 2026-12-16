@@ -14,8 +14,8 @@ import SiteMenu from "./nav/SiteMenu"
 import SiteSearch from "./nav/SiteSearch"
 
 // The header (design/brand-book/personality.md, section 10). Wordmark left;
-// Services, Work, About and Free tools on desktop; on the right the Start a
-// project door as the one outlined action, Sign in or the account menu, then
+// Services, Work, About and Free tools on desktop; on the right the "Book a
+// free call" door as the one outlined action, Sign in or the account menu, then
 // two square buttons for Search and Menu. On phones the bar shows the
 // wordmark, the door, Search and Menu. Menu opens a full-screen sheet
 // (Studio, Free tools, Library); Search opens another that searches a static
@@ -348,11 +348,11 @@ export default function Navbar({ surface = "day" }) {
                     </Link>
                     <Link href="/tools/cyber-audit/results" onClick={closeMenu}
                       className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#475569] hover:bg-[#F8FAFC] hover:text-[#1D4ED8] focus-visible:bg-[#F1F5F9] focus-visible:outline-none transition-colors">
-                      <FileText className="w-4 h-4" aria-hidden="true" /> My Assessments
+                      <FileText className="w-4 h-4" aria-hidden="true" /> My assessments
                     </Link>
                     <Link href="/tools/policies" onClick={closeMenu}
                       className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#475569] hover:bg-[#F8FAFC] hover:text-[#1D4ED8] focus-visible:bg-[#F1F5F9] focus-visible:outline-none transition-colors">
-                      <ShieldCheck className="w-4 h-4" aria-hidden="true" /> My Policies
+                      <ShieldCheck className="w-4 h-4" aria-hidden="true" /> My policies
                     </Link>
                     <div className="border-t border-[#F1F5F9]" />
                     <button

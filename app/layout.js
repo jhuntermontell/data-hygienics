@@ -28,10 +28,11 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 })
 
+// "Data Hygienics | Know who holds your keys" for any page without a title.
 const siteTitle = `${SITE.name} | ${SITE.tagline.replace(/\.$/, "")}`
 // The site card from app/opengraph-image.js (lib/og.js). The file-based
 // image already wins for og:image; this keeps twitter:image on the same card.
-const ogImage = { url: "/opengraph-image", width: 1200, height: 630, alt: "Data Hygienics: security, in order" }
+const ogImage = { url: "/opengraph-image", width: 1200, height: 630, alt: "Data Hygienics: know who holds your keys" }
 // Hunter Montell's studio (lib/site.js SITE.description, the studio plan's
 // wording). The library pages describe the library in their own metadata.
 const socialDescription = SITE.description

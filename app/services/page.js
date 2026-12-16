@@ -24,10 +24,13 @@ import { fillDeep, formatUsd, formatUsdRange } from "@/lib/studio"
 
 const PATH = "/services"
 
+// The image is the root site card (app/opengraph-image.js), as on the
+// homepage, so a shared link carries the studio's promise on every network.
 export const metadata = libraryMetadata({
   title: SERVICES.metaTitle,
   description: SERVICES.metaDescription,
   path: PATH,
+  image: "/opengraph-image",
 })
 
 const H2 = "font-display font-semibold text-[1.875rem] sm:text-[2.5rem] leading-[1.08] tracking-[-0.02em] text-balance"
@@ -272,7 +275,7 @@ export default function ServicesPage() {
           <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 items-start">
             <div className="border border-[#E2E8F0] bg-white p-6 sm:p-7">
               <table className="w-full border-collapse">
-                <caption className="sr-only">Keep the Keys care plan price a month, by the number of people with logins</caption>
+                <caption className="sr-only">Keep the Keys care plan monthly price, by the number of people with logins</caption>
                 <thead>
                   <tr>
                     <th scope="col" className={`${TH} text-left`}>

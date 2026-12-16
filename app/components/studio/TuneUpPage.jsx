@@ -13,11 +13,12 @@ import ContactPaths from "@/app/components/studio/ContactPaths"
 import Portrait from "@/app/components/studio/Portrait"
 import { breadcrumbSchema } from "@/lib/schema"
 import { OFFERS } from "@/lib/content/studio"
-import { fillDeep, formatUsd } from "@/lib/studio"
+import { fill, fillDeep, formatUsd } from "@/lib/studio"
 
-// One Tech & Security Tune-Up page: /ministries today, /offices next. Each
-// page is a thin wrapper that passes its content module (lib/content/
-// tune-up.js, lib/content/office-tune-up.js) to this renderer. Ten sections:
+// One Tech & Security Tune-Up page: /ministries (the Ministry Tune-Up) and
+// /offices (shown as the Business Tune-Up). Each page is a thin wrapper that
+// passes its content module (lib/content/tune-up.js,
+// lib/content/office-tune-up.js) to this renderer. Ten sections:
 // hero, the situation, the free first step, the work, what you keep, the
 // access rules, price, who does the work, questions, and the call to action.
 //
@@ -36,7 +37,11 @@ import { fillDeep, formatUsd } from "@/lib/studio"
 //   closing        { heading, body, primary, secondary? }
 // primary and secondary are { label, href }. Any string may name a price or
 // the founding rate by token ({ministryFrom}, {founding}); fillDeep() swaps
-// them in. The price table comes from the offer's tiers, never from copy.
+// them in, and tuneUpMetadata() fills the title and description the same way.
+// Keep the title to 60 characters and the description to 155 once filled.
+// The price table comes from the offer's tiers, never from copy. The closing
+// readout adds the capacity line (STUDIO.capacity) beside the response
+// promise.
 
 const H2 = "font-display font-semibold text-[1.875rem] sm:text-[2.5rem] leading-[1.08] tracking-[-0.02em] text-balance"
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F83]"
@@ -49,9 +54,16 @@ const DELIVERABLE_GRID = {
   5: "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5",
 }
 
+// The image is the root site card (app/opengraph-image.js), as on the
+// homepage, so a shared link carries the studio's promise on every network.
 export function tuneUpMetadata(content) {
   const offer = OFFERS[content.offer]
-  return libraryMetadata({ title: content.metaTitle, description: content.metaDescription, path: offer.path })
+  return libraryMetadata({
+    title: fill(content.metaTitle),
+    description: fill(content.metaDescription),
+    path: offer.path,
+    image: "/opengraph-image",
+  })
 }
 
 export default function TuneUpPage({ content }) {
@@ -349,7 +361,7 @@ export default function TuneUpPage({ content }) {
               </Link>
             ) : null}
           </div>
-          <ContactPaths className="mt-10" formHref={closing.primary.href} formLabel={closing.primary.label} />
+          <ContactPaths className="mt-10" formHref={closing.primary.href} formLabel={closing.primary.label} showCapacity />
         </DaySection>
       </main>
       <Footer />

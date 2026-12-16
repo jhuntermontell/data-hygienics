@@ -2,16 +2,17 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import FoldRule from "@/app/components/brand/FoldRule"
 import Readout from "@/app/components/brand/Readout"
-import { CONTACT, RESPONSE } from "@/lib/content/studio"
+import { CONTACT, RESPONSE, STUDIO } from "@/lib/content/studio"
 import { telHref } from "@/lib/studio"
 
 // The three ways to reach Hunter, side by side: the intake form, a number to
 // call or text, and plain email. The phone path stays hidden while
 // CONTACT.phone is null (lib/content/studio.js), so the row shows two paths
 // until the number exists. Under the paths, the one response promise the site
-// makes. Works on day and night surfaces.
+// makes, and with `showCapacity` the capacity line (STUDIO.capacity) beside
+// it. Works on day and night surfaces.
 //
-//   <ContactPaths formHref="/start-a-project?for=ministry" formLabel="Book a free 20-minute call" />
+//   <ContactPaths formHref="/start-a-project?for=ministry" showCapacity />
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F83]"
 
@@ -29,8 +30,9 @@ const TONES = {
 export default function ContactPaths({
   tone = "day",
   formHref = CONTACT.formPath,
-  formLabel = "Start a project",
+  formLabel = "Book a free call",
   showResponse = true,
+  showCapacity = false,
   className = "",
 }) {
   const t = TONES[tone] || TONES.day
@@ -39,7 +41,7 @@ export default function ContactPaths({
   const paths = [
     {
       key: "form",
-      lead: "About 2 minutes",
+      lead: "Two-minute form, then pick a time",
       action: (
         <Link
           href={formHref}
@@ -87,7 +89,7 @@ export default function ContactPaths({
       </ul>
       {showResponse ? (
         <Readout tone={tone} className="mt-8">
-          {RESPONSE.readout}
+          {showCapacity ? `${RESPONSE.readout} · ${STUDIO.capacity}` : RESPONSE.readout}
         </Readout>
       ) : null}
     </div>

@@ -290,7 +290,7 @@ export default function About() {
               {closing.secondary.label}
             </Link>
           </div>
-          <ContactPaths tone="night" className="mt-10" />
+          <ContactPaths tone="night" className="mt-10" formLabel={closing.form.label} />
         </NightSection>
       </main>
       <Footer />

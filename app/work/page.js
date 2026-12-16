@@ -204,7 +204,7 @@ export default function WorkPage() {
             </h2>
             <p className="text-lg leading-relaxed text-night-ink-2">{closing.body}</p>
           </div>
-          <ContactPaths tone="night" className="mt-10" />
+          <ContactPaths tone="night" className="mt-10" formLabel={closing.form.label} />
         </NightSection>
       </main>
       <Footer />

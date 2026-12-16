@@ -8,7 +8,7 @@ import { DoorLink } from "./HeaderParts"
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 // A full-screen navy sheet for the menu and the search. It keeps its own
-// header row (wordmark, the Start a project door, Close), traps focus while
+// header row (wordmark, the "Book a free call" door, Close), traps focus while
 // open, closes on Escape, locks page scroll, and returns focus to whatever
 // opened it. `initialFocus` is a ref to focus on open (the search field).
 export default function Overlay({ id, label, open, onClose, initialFocus, children }) {

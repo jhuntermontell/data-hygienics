@@ -6,10 +6,12 @@ import FoldRule from "./brand/FoldRule"
 import Readout from "./brand/Readout"
 
 // The footer is a night surface (design/brand-book/personality.md): the
-// white lockup, the tagline, the studio's legal name and home, the
-// independence rule as a readout, and the five link columns from lib/site.js
-// FOOTER_COLUMNS (Studio, Free tools, Library, Members, Company) under mono
-// labels.
+// white lockup, the tagline (SITE.tagline, the studio's promise), the
+// studio's legal name and home, the independence rule as a readout
+// (STUDIO.independenceReadout, the same words /about uses), and the five link
+// columns from lib/site.js FOOTER_COLUMNS (Studio, Free tools, Library,
+// Members, Company) under mono labels. The bottom bar carries the copyright
+// in the LLC's name and one line about the library's research.
 export default function Footer() {
   const year = new Date().getFullYear()
 
@@ -32,7 +34,7 @@ export default function Footer() {
               maintains.
             </p>
             <Readout tone="night" className="mt-5">
-              No sponsors · No referral fees · No affiliate links
+              {STUDIO.independenceReadout}
             </Readout>
           </div>
 
@@ -65,12 +67,12 @@ export default function Footer() {
           {/* Some pages render the footer on the client, so the year can differ
               from a page prerendered in an earlier year. */}
           <Readout tone="night" suppressHydrationWarning>
-            &copy; {year} {SITE.name} · All rights reserved
+            &copy; {year} {STUDIO.legalName}
           </Readout>
           <p className="text-sm text-night-ink-2">
-            Researched, sourced and dated.{" "}
+            The library is researched, sourced and dated.{" "}
             <Link href="/how-it-works" className="text-white underline underline-offset-4 decoration-night-line-2 hover:decoration-white">
-              See how we work
+              How the research is done
             </Link>
           </p>
         </div>

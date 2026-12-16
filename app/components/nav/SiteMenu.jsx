@@ -131,8 +131,8 @@ export default function SiteMenu({ open, onClose, pathname, ready, user, firstNa
               </Link>
             ) : null}
             <Link href="/tools/cyber-audit/dashboard" onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">Dashboard</Link>
-            <Link href="/tools/cyber-audit/results" onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">My Assessments</Link>
-            <Link href="/tools/policies" onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">My Policies</Link>
+            <Link href="/tools/cyber-audit/results" onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">My assessments</Link>
+            <Link href="/tools/policies" onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">My policies</Link>
             <button type="button" onClick={onSignOut} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white cursor-pointer">
               Sign out
             </button>

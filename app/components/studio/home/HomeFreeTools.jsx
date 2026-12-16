@@ -8,13 +8,17 @@ import { ArrowLink, H2 } from "./HomeParts"
 // from the library hubs, the Path and old shares, and it holds the Clear Path
 // links those visitors came for. scroll-mt-16 lands it below the fixed 64px
 // navbar. The Email Spoofing Check leads, as the tool closest to a Tune-Up.
-export default function HomeFreeTools({ start }) {
+// While the client work section above renders nothing (app/page.js decides),
+// `workLink` ("See the work") sits beside "All free tools", and `field` is
+// false so this band turns white instead of meeting the Field White "One
+// person" section with a second gray band.
+export default function HomeFreeTools({ start, workLink = null, field = true }) {
   return (
     <DaySection
-      field
+      field={field}
       id="start"
       aria-labelledby="start-heading"
-      className="scroll-mt-16 py-16 sm:py-24 border-y border-[#E2E8F0]"
+      className={`scroll-mt-16 py-16 sm:py-24 border-[#E2E8F0] ${field ? "border-y" : "border-b"}`}
     >
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16 items-start">
         <div>
@@ -27,7 +31,7 @@ export default function HomeFreeTools({ start }) {
           </h2>
           <p className="mt-5 max-w-2xl text-[#475569] text-lg leading-relaxed">{start.lede}</p>
         </div>
-        <div className="border border-[#E2E8F0] bg-white p-6">
+        <div className={`border border-[#E2E8F0] p-6 ${field ? "bg-white" : "bg-[#F8FAFC]"}`}>
           <NamedCard
             tone="day"
             name={start.lead.name}
@@ -46,9 +50,10 @@ export default function HomeFreeTools({ start }) {
           </li>
         ))}
       </ul>
-      <ArrowLink href={start.link.href} className="mt-12">
-        {start.link.label}
-      </ArrowLink>
+      <div className="mt-12 flex flex-col sm:flex-row sm:flex-wrap gap-x-10 gap-y-4">
+        <ArrowLink href={start.link.href}>{start.link.label}</ArrowLink>
+        {workLink ? <ArrowLink href={workLink.href}>{workLink.label}</ArrowLink> : null}
+      </div>
     </DaySection>
   )
 }

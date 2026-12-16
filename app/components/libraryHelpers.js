@@ -68,14 +68,22 @@ export function entryMetadata(entry) {
   })
 }
 
-// Open Graph cards (lib/og.js). The site card is the fallback for a
-// missing or draft entry, so an image route never throws.
+// Open Graph cards (lib/og.js). The site card carries the studio's promise
+// (SITE.tagline) for the homepage and every page without a card of its own.
 export const SITE_OG_CARD = {
   eyebrow: SITE.kicker,
   title: SITE.tagline.replace(/\.$/, ""),
   // The studio's supporting line (studio plan of Dec 15, 2026, section 1).
   line: "Hunter finds every account your church, nonprofit or small business runs on, puts each one in your organization's name, and locks it down.",
   tone: "home",
+}
+
+// The fallback for a missing or draft library entry, so an image route never
+// throws. It keeps the library's own line, "Security, in order"
+// (SITE.libraryTagline), rather than the studio's promise.
+export const LIBRARY_OG_CARD = {
+  ...SITE_OG_CARD,
+  title: SITE.libraryTagline.replace(/\.$/, ""),
 }
 
 // One line for a card: citation markers stripped, cut at a word boundary
@@ -91,7 +99,7 @@ export function ogLine(text, max = 110) {
 // Card fields for a library entry. Explainers take the sovereignty tone;
 // anything written for home (including both audiences) takes home.
 export function entryOgCard(entry) {
-  if (!entry) return SITE_OG_CARD
+  if (!entry) return LIBRARY_OG_CARD
   const tone =
     entry.kind === "explainer" ? "sovereignty" : entry.audience?.includes("home") || !entry.audience?.length ? "home" : "business"
   return {

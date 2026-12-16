@@ -13,8 +13,10 @@ import { telHref } from "@/lib/studio"
 import { presetFor } from "@/lib/intake/fields"
 import IntakeForm from "./IntakeForm"
 
-// Start a project (studio plan 3.5 and 5.1): the three-step intake, with the
+// Book a free call (studio plan 3.5 and 5.1): the three-step intake, with the
 // other two ways to reach Hunter beside it and the password rule under it.
+// "Book a free call" is the site's one label for this page; the URL stays
+// /start-a-project, because links and `?for=` values point here.
 // Question wording lives in lib/intake/fields.js; the form posts to
 // app/api/inquiries. `?for=` pre-selects an answer for visitors arriving
 // from an offer page (presetFor accepts known values only), so the page
@@ -23,9 +25,9 @@ import IntakeForm from "./IntakeForm"
 const PATH = "/start-a-project"
 
 export const metadata = libraryMetadata({
-  title: "Start a project with Hunter Montell | Data Hygienics",
+  title: "Book a free call with Hunter Montell | Data Hygienics",
   description:
-    "Tell Hunter Montell what's going on in about 2 minutes. No technical knowledge needed, and there are no wrong answers. He replies by the end of the next business day.",
+    "Tell Hunter Montell what's going on in about two minutes. No technical knowledge needed. He replies by the end of the next business day.",
   path: PATH,
 })
 
@@ -41,7 +43,7 @@ export default async function StartAProjectPage({ searchParams }) {
         schema={[
           breadcrumbSchema([
             { name: "Data Hygienics", path: "/" },
-            { name: "Start a project", path: PATH },
+            { name: "Book a free call", path: PATH },
           ]),
         ]}
       />
@@ -50,13 +52,14 @@ export default async function StartAProjectPage({ searchParams }) {
         <NightSection aria-labelledby="start-title" className="pt-28 sm:pt-32 pb-12 sm:pb-16">
           <FoldRule tone="night" draw />
           <Readout tone="night" label className="mt-7">
-            Start a project
+            Free call
           </Readout>
           <Statement id="start-title" className="mt-4 max-w-4xl">
             Tell Hunter what&apos;s going on
           </Statement>
           <p className="mt-6 max-w-2xl text-lg sm:text-[1.1875rem] leading-relaxed text-night-ink-2">
-            Takes about 2 minutes. No technical knowledge needed. There are no wrong answers.
+            It takes about two minutes, and you don&apos;t need any technical knowledge. There are no wrong answers, and
+            Hunter Montell reads every one himself.
           </p>
         </NightSection>
 

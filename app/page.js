@@ -7,7 +7,7 @@ import HomeSituation from "./components/studio/home/HomeSituation"
 import HomeOffers from "./components/studio/home/HomeOffers"
 import HomeKeys from "./components/studio/home/HomeKeys"
 import HomeWho from "./components/studio/home/HomeWho"
-import HomeWork from "./components/studio/home/HomeWork"
+import HomeWork, { homeWorkVisible } from "./components/studio/home/HomeWork"
 import HomeFreeTools from "./components/studio/home/HomeFreeTools"
 import HomeSteps from "./components/studio/home/HomeSteps"
 import HomeClosing from "./components/studio/home/HomeClosing"
@@ -20,8 +20,10 @@ import { SITE } from "@/lib/site"
 // facts in lib/content/studio.js; each section is a component in
 // app/components/studio/home/. Night and day alternate: the statement (night),
 // the situations people recognize, the offers with prices, the custody
-// promise (night), the person, work you can check, the free tools (id="start",
-// where /#start lands), how a project starts, and the ask (night).
+// promise (night), the person, client work you can check (only once a client
+// has approved it; until then its "See the work" link moves to the free
+// tools band), the free tools (id="start", where /#start lands), how a
+// project starts, and the ask (night).
 //
 // No statistics and no membership pitch, so no membership funnel event fires
 // here. The image passed to the metadata is the root site card
@@ -58,7 +60,11 @@ export default function HomePage() {
         <HomeKeys />
         <HomeWho who={home.who} />
         <HomeWork work={home.work} />
-        <HomeFreeTools start={home.start} />
+        <HomeFreeTools
+          start={home.start}
+          workLink={homeWorkVisible ? null : home.work.link}
+          field={homeWorkVisible}
+        />
         <HomeSteps steps={home.steps} />
         <HomeClosing closing={home.closing} />
       </main>
