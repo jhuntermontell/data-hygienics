@@ -92,7 +92,7 @@ export default function ExerciseFlowPage() {
           <Shield className="w-12 h-12 text-[#0F766E] mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-[#0F172A] mb-3">Tabletop Exercises</h1>
           <p className="text-[#475569] mb-6">
-            Tabletop exercises are unlocked by the Documentation Pack or Ongoing Protection.
+            Tabletop exercises are unlocked by Business membership or the Documentation Pack.
           </p>
           <Button
             onClick={() => router.push("/pricing")}

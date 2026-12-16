@@ -112,7 +112,7 @@ export default function IrPlanBuilderPage() {
             Incident Response Plan Builder
           </h1>
           <p className="text-[#475569] mb-6">
-            The IR Plan Builder is unlocked by the Documentation Pack or Ongoing Protection.
+            The IR Plan Builder is unlocked by Business membership or the Documentation Pack.
           </p>
           <Button onClick={() => router.push("/pricing")} className="bg-[#0F766E] hover:bg-[#0E7490]">
             View Plans

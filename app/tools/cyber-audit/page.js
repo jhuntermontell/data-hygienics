@@ -178,7 +178,7 @@ export default function CyberAuditLanding() {
               </Button>
             </Link>
             <p className="text-[#94A3B8] text-xs text-center mt-3">
-              Unlocked by the Documentation Pack or Ongoing Protection.
+              Unlocked by Business membership or the Documentation Pack.
             </p>
           </motion.div>
         </div>
