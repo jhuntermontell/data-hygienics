@@ -1,88 +1,47 @@
-"use client";
-import { useState } from "react";
-import Navbar from "../components/Navbar"; // Ensure the Navbar is imported
+import Navbar from "@/app/components/Navbar"
+import Footer from "@/app/components/Footer"
+import FoldRule from "@/app/components/brand/FoldRule"
+import Readout from "@/app/components/brand/Readout"
+import { libraryMetadata } from "@/app/components/libraryHelpers"
+import ContactForm from "./ContactForm"
+import { contactTopic } from "./topics"
 
-export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
-  const [status, setStatus] = useState("");
+// Server wrapper for the contact form, so the page carries its own metadata.
+// A link can preselect a topic with ?topic=<key>; contactTopic() accepts only
+// the keys in ./topics.js, so nothing typed into the URL is shown or sent.
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+export const metadata = libraryMetadata({
+  title: "Contact Hunter Montell | Data Hygienics",
+  description:
+    "Send Hunter Montell a question, a correction or work you'd like help with. He replies by the end of the next business day.",
+  path: "/contact",
+})
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setStatus("Sending...");
-
-    const response = await fetch("https://formspree.io/f/mdkeovqy", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formData),
-    });
-
-    if (response.ok) {
-      setStatus("Message received. Thanks! 📬");
-      setFormData({ name: "", email: "", message: "" });
-    } else {
-      setStatus("Oof! Something went wrong. ❌");
-    }
-  };
+export default async function ContactPage({ searchParams }) {
+  const { topic } = await searchParams
+  const selected = contactTopic(topic)
 
   return (
-    <>
-      <Navbar /> {/* ✅ Navbar is added here so navigation is available */}
-      <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900 text-white p-8">
-        <h1 className="text-4xl font-bold mb-6">Contact Us</h1>
-        <form
-          onSubmit={handleSubmit}
-          className="bg-gray-800 p-6 rounded-lg shadow-md w-full max-w-lg"
-        >
-          <label className="block mb-4">
-            <span className="text-gray-300">Name</span>
-            <input
-              type="text"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-              className="w-full p-2 mt-2 bg-gray-700 rounded border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </label>
-          <label className="block mb-4">
-            <span className="text-gray-300">Email</span>
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-              className="w-full p-2 mt-2 bg-gray-700 rounded border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </label>
-          <label className="block mb-4">
-            <span className="text-gray-300">Message</span>
-            <textarea
-              name="message"
-              value={formData.message}
-              onChange={handleChange}
-              required
-              rows="4"
-              className="w-full p-2 mt-2 bg-gray-700 rounded border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            ></textarea>
-          </label>
-          <button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition duration-300"
-          >
-            Send Message
-          </button>
-        </form>
-        {status && <p className="mt-4 text-sm text-gray-300">{status}</p>}
-      </div>
-    </>
-  );
+    <div className="min-h-screen bg-[#F8FAFC]">
+      <Navbar />
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-20">
+        <header className="mb-8">
+          <FoldRule draw />
+          <Readout label className="mt-6">
+            Contact
+          </Readout>
+          <h1 className="mt-3 font-display font-semibold text-[2.5rem] sm:text-[3.25rem] text-[#0F172A] leading-[1.04] tracking-[-0.03em] text-balance">
+            Write to Hunter
+          </h1>
+          <p className="mt-5 text-[#475569] text-base sm:text-lg leading-relaxed">
+            Send Hunter Montell a question, a correction to something on this site, or work you&apos;d like help with.
+            He replies by the end of the next business day, to the email address you give.
+          </p>
+        </header>
+
+        <ContactForm topic={selected} />
+      </main>
+      <Footer />
+    </div>
+  )
 }
