@@ -4,8 +4,11 @@ import { motion, useReducedMotion } from "framer-motion"
 import { ArrowRight, Briefcase, ClipboardCheck, FileText, LifeBuoy } from "lucide-react"
 import HeroScoreGauge from "./HeroScoreGauge"
 
-// The paid business tools, presented as a strip: on the homepage and
-// /how-it-works as three cards, on /business beside the sample score gauge.
+// The business tools, presented as a strip: three cards, or on /business
+// beside the sample score gauge. Since the studio rebrand (Dec 15, 2026) it
+// carries no pricing pitch: the cards lead to the tools themselves (the free
+// Quick Check, the free AI policy, and sign-in for members), and the footer
+// links the tools hub.
 const TOOLS = [
   {
     key: "audit",
@@ -101,23 +104,20 @@ export default function BusinessToolsStrip({ withGauge = false, className = "bg-
         When you&apos;re ready to put it in writing
       </h2>
       <p className="mt-3 text-lg leading-relaxed text-[#475569]">
-        Three tools for the owner, office manager or whoever got handed IT. They&apos;re the only thing we
-        sell, and the AI Acceptable Use Policy is free with a free account.
+        Three tools for the owner, office manager or whoever got handed IT. The Quick Check is free, the AI
+        Acceptable Use Policy is free with a free account, and members sign in for the rest.
       </p>
     </div>
   )
 
   const footer = (
-    <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+    <div className="mt-8">
       <Link
-        href="/pricing"
-        className="inline-flex items-center justify-center gap-1.5 bg-[#1D4ED8] text-white text-sm font-semibold px-6 py-3 rounded-lg shadow-sm hover:bg-[#1E40AF] transition-colors"
+        href="/tools"
+        className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F172A] hover:text-[#1D4ED8] underline underline-offset-4 decoration-[#CBD5E1]"
       >
-        See pricing
-        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-      </Link>
-      <Link href="/tools" className="text-sm font-semibold text-[#0F172A] hover:text-[#1D4ED8] underline underline-offset-4 decoration-[#CBD5E1]">
-        All business tools
+        All the tools
+        <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
       </Link>
     </div>
   )

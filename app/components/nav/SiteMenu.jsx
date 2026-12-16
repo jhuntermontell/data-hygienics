@@ -8,15 +8,12 @@ import FoldRule from "../brand/FoldRule"
 import Readout from "../brand/Readout"
 import Overlay from "./Overlay"
 
-const START = [
-  ...NAV.primary,
-  NAV.library.find((l) => l.href === "/digital-sovereignty"),
-  NAV.start,
-].filter(Boolean)
-const LIBRARY = NAV.library.filter((l) => l.href !== "/digital-sovereignty")
-// The Threat Check heads the tools; NAV.door.description is its secondary line.
-// The free home tools follow it, then the business tools.
-const TOOLS = [NAV.door, ...NAV.homeTools, ...NAV.businessTools]
+// Three columns (studio plan, section 2): Studio as large display links,
+// then Free tools and Library as named links with a secondary line. The
+// Threat Check heads Free tools with "Is this real?" under it.
+const STUDIO = NAV.studio
+const FREE_TOOLS = NAV.freeTools
+const LIBRARY = NAV.library
 const KIND = { verdict: "Verdict", guide: "Guide", threat: "Threat", explainer: "Digital Sovereignty" }
 
 function isCurrent(pathname, href) {
@@ -65,15 +62,15 @@ export default function SiteMenu({ open, onClose, pathname, ready, user, firstNa
   return (
     <Overlay id="site-menu" label="Menu" open={open} onClose={onClose}>
       <nav aria-label="Site" className="grid gap-10 lg:grid-cols-[1.15fr_1fr_1fr] pt-10 pb-12">
-        <Column label="Start">
+        <Column label="Studio">
           <ul className="list-none m-0 p-0 grid gap-1.5">
-            {START.map((link) => (
+            {STUDIO.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
                   onClick={onClose}
                   aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
-                  className="font-display font-semibold text-[2rem] sm:text-[2.75rem] leading-[1.12] tracking-[-0.025em] hover:text-night-accent aria-[current=page]:text-night-accent rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F8F83]"
+                  className="font-display font-semibold text-[1.75rem] sm:text-[2.25rem] leading-[1.12] tracking-[-0.025em] hover:text-night-accent aria-[current=page]:text-night-accent rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F8F83]"
                 >
                   {link.label}
                 </Link>
@@ -81,19 +78,19 @@ export default function SiteMenu({ open, onClose, pathname, ready, user, firstNa
             ))}
           </ul>
         </Column>
-        <Column label="Library">
-          <NamedLinks links={LIBRARY} pathname={pathname} onClose={onClose} />
-        </Column>
-        <Column label="Tools">
-          <NamedLinks links={TOOLS} pathname={pathname} onClose={onClose} />
+        <Column label="Free tools">
+          <NamedLinks links={FREE_TOOLS} pathname={pathname} onClose={onClose} />
           <Link
-            href="/tools"
+            href={NAV.allFreeTools.href}
             onClick={onClose}
             className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-white underline underline-offset-4 decoration-night-line-2 hover:decoration-white rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F8F83]"
           >
-            All business tools
+            {NAV.allFreeTools.label}
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
+        </Column>
+        <Column label="Library">
+          <NamedLinks links={LIBRARY} pathname={pathname} onClose={onClose} />
         </Column>
       </nav>
 
@@ -134,19 +131,22 @@ export default function SiteMenu({ open, onClose, pathname, ready, user, firstNa
               </Link>
             ) : null}
             <Link href="/tools/cyber-audit/dashboard" onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">Dashboard</Link>
-            <Link href="/tools/cyber-audit/results" onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">My Assessments</Link>
-            <Link href="/tools/policies" onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">My Policies</Link>
+            <Link href="/tools/cyber-audit/results" onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">My assessments</Link>
+            <Link href="/tools/policies" onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">My policies</Link>
             <button type="button" onClick={onSignOut} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white cursor-pointer">
               Sign out
             </button>
           </>
         ) : (
-          <>
-            <Link href="/tools/cyber-audit/login" onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">Sign in</Link>
-            <Link href={NAV.members.href} onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">{NAV.members.label}</Link>
-          </>
+          <Link href={NAV.signIn.href} onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">
+            {NAV.signIn.label}
+          </Link>
         )}
-        <Link href="/how-it-works" onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">How we work</Link>
+        {NAV.secondary.map((link) => (
+          <Link key={link.href} href={link.href} onClick={onClose} className="underline underline-offset-4 decoration-night-line-2 hover:decoration-white">
+            {link.label}
+          </Link>
+        ))}
       </div>
     </Overlay>
   )

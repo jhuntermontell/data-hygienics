@@ -19,7 +19,13 @@
 // (lib/verified) adds: every control field, rules that resolve, proof
 // strongest first, library slugs, NIST and CIS references, banned words in
 // public copy, and control ids that never disappear without a retiredAt.
+// The studio pages (lib/content/studio.js and the copy modules of the
+// studio's pages, whichever exist) add: no em dash, no heading, eyebrow,
+// label or button that ends in a period, no "MSP", no percent sign, no typed
+// dollar figure, no response promise faster than the next business day, and
+// price tokens that lib/studio.js can fill.
 
+import { existsSync } from "node:fs"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import path from "node:path"
 
@@ -885,8 +891,83 @@ for (const [key, hub] of Object.entries(HUBS)) {
   for (const [name, section] of Object.entries(hub.sections || {})) titleCheck(`hub ${key}`, `sections.${name}.title`, section?.title)
 }
 
+// ── Studio (lib/content/studio.js and the studio pages' copy) ────────────
+// The studio pages carry no sources, so they carry no statistics, and they
+// promise nothing faster than "by the end of the next business day". Each
+// file below is checked if it exists; later pages add theirs. Errors: an em
+// dash; a heading, eyebrow, label or button field that ends in a period;
+// "MSP" (say "IT provider"); a percent sign (the founding rate reaches copy
+// only as the {founding} token); a typed dollar figure (prices are tokens
+// from lib/content/studio.js); and "same day", "24/7" or "right away".
+// Fields that list what is not offered (excluded, notIncluded, notFor) may
+// name a same-day response in order to rule it out. A {token} that fill()
+// in lib/studio.js doesn't know is a warning, since a page may fill its own
+// (a visitor's first name) at render time.
+const STUDIO_FILES = [
+  "lib/content/studio.js",
+  "lib/content/tune-up.js",
+  "lib/content/office-tune-up.js",
+  "lib/content/services.js",
+  "lib/content/studio-home.js",
+  "lib/content/about.js",
+  "lib/content/work.js",
+  "lib/content/urgent.js",
+  "lib/content/free-tools.js",
+]
+let studioFiles = 0
+{
+  const { PRICE_TOKENS, TOKEN_NAMES } = await load("lib/studio.js")
+  const knownTokens = new Set(TOKEN_NAMES)
+  const LABEL_KEYS = /^(heading|subheading|title|metaTitle|eyebrow|label|name|shortName|imperative|statement|headline|kicker|readout|button|cta|caption)$/
+  const EXCLUSION_KEYS = /^(excluded|notIncluded|notFor)$/
+  const RESPONSE_PROMISES = [/\bsame[\s-]day\b/i, /\b24\s*\/\s*7\b/, /\bright away\b/i]
+  const LINK = /^(https?:|mailto:|tel:|\/)/
+  const TRAILING_PERIOD_S = /(?<!\.)\.\s*$/
+
+  for (const [name, amount] of Object.entries(PRICE_TOKENS)) {
+    if (!Number.isFinite(amount) || amount <= 0) err("studio lib/studio.js", `price token {${name}} is not a positive whole-dollar amount`)
+  }
+
+  for (const rel of STUDIO_FILES) {
+    if (!existsSync(path.join(root, rel))) continue
+    let mod
+    try {
+      mod = await load(rel)
+    } catch (e) {
+      err(`studio ${rel}`, `failed to load: ${e.message}`)
+      continue
+    }
+    studioFiles++
+    for (const [exportName, value] of Object.entries(mod)) {
+      if (typeof value === "function") continue
+      walkStrings(value, (text, trail) => {
+        const field = trail ? `${exportName}.${trail}` : exportName
+        const where = `studio ${rel} ${field}`
+        const keys = field.split(".").map((k) => k.replace(/\[\d+\]/g, ""))
+        const key = keys[keys.length - 1]
+        if (/—/.test(text)) err(where, "em dash; use a colon, comma or full stop")
+        if (/\bMSPs?\b/.test(text)) err(where, '"MSP"; say "IT provider"')
+        if (LABEL_KEYS.test(key) && TRAILING_PERIOD_S.test(text)) err(where, `${key} ends with a period: "${text.slice(-60)}"`)
+        if (!LINK.test(text)) {
+          if (/%/.test(text)) err(where, "percent sign; the founding rate is the {founding} token and the studio pages carry no statistics")
+          if (/\$\s?\d/.test(text)) err(where, `typed dollar figure; name the price by token from lib/studio.js: "${text.slice(0, 80)}"`)
+        }
+        if (!keys.some((k) => EXCLUSION_KEYS.test(k))) {
+          for (const re of RESPONSE_PROMISES) {
+            if (re.test(text)) err(where, `"${text.match(re)[0]}"; the only response promise is "by the end of the next business day"`)
+          }
+        }
+        for (const re of BANNED) if (re.test(text)) warn(where, `tone: ${re}`)
+        for (const [, token] of text.matchAll(/\{([A-Za-z][A-Za-z0-9]*)\}/g)) {
+          if (!knownTokens.has(token)) warn(where, `unknown token {${token}}; add it to lib/studio.js or fill it at render time`)
+        }
+      })
+    }
+  }
+}
+
 // ── Report ───────────────────────────────────────────────────────────────
-const counts = `${entries.length} entries (${ALL_VERDICTS.length} verdicts), ${ALL_TOOLS.length} tools, ${GLOSSARY.length} terms, ${Object.keys(SOURCES).length} sources, ${pathSteps} path steps, ${MAP_CATEGORIES.length} map categories, ${CATALOG.filter((e) => e.status === "published").length}/${CATALOG.length} catalog models published, ${MAP_RULES.length} map rules, ${verified.CONTROLS.length} Verified controls`
+const counts = `${entries.length} entries (${ALL_VERDICTS.length} verdicts), ${ALL_TOOLS.length} tools, ${GLOSSARY.length} terms, ${Object.keys(SOURCES).length} sources, ${pathSteps} path steps, ${MAP_CATEGORIES.length} map categories, ${CATALOG.filter((e) => e.status === "published").length}/${CATALOG.length} catalog models published, ${MAP_RULES.length} map rules, ${verified.CONTROLS.length} Verified controls, ${studioFiles} studio files`
 for (const w of warnings) console.log(`warn  ${w}`)
 for (const e of errors) console.log(`ERROR ${e}`)
 console.log(`\n${counts}: ${errors.length} errors, ${warnings.length} warnings`)

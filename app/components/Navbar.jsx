@@ -14,10 +14,11 @@ import SiteMenu from "./nav/SiteMenu"
 import SiteSearch from "./nav/SiteSearch"
 
 // The header (design/brand-book/personality.md, section 10). Wordmark left;
-// For Home, For Business and Library on desktop; on the right the Threat
-// Check door as the one outlined action, the account links, then two square
-// buttons for Search and Menu. The Library and Menu open one full-screen
-// sheet (Start, Library, Tools); Search opens another that searches a static
+// Services, Work, About and Free tools on desktop; on the right the "Book a
+// free call" door as the one outlined action, Sign in or the account menu, then
+// two square buttons for Search and Menu. On phones the bar shows the
+// wordmark, the door, Search and Menu. Menu opens a full-screen sheet
+// (Studio, Free tools, Library); Search opens another that searches a static
 // index in the browser. Links come from lib/site.js NAV.
 //
 // `surface` is "day" (white, the default) or "night" (brand navy) for pages
@@ -25,8 +26,8 @@ import SiteSearch from "./nav/SiteSearch"
 
 const FOCUSABLE = "a[href], button:not([disabled])"
 
-// The member slot: signed-out visitors see a quiet "Members" link
-// (NAV.members); a Home member sees "My path".
+// The member slot: a signed-in Home member sees "My path". Signed-out
+// visitors see Sign in only; membership is not promoted in the bar.
 const MY_PATH_LINK = { href: "/path/home", label: "My path" }
 const isHomeMember = (plan) => typeof plan === "string" && plan.startsWith("member_home")
 
@@ -47,9 +48,9 @@ const SURFACES = {
   },
 }
 
-function isActive(pathname, href) {
+function isActive(pathname, href, exact = false) {
   if (!pathname) return false
-  return pathname === href || pathname.startsWith(`${href}/`)
+  return pathname === href || (!exact && pathname.startsWith(`${href}/`))
 }
 
 function Dropdown({ id, label, open, onToggle, onClose, align = "left", panelClassName = "", buttonClassName = "", children }) {
@@ -293,7 +294,7 @@ export default function Navbar({ surface = "day" }) {
   if (profile?.full_name) firstName = profile.full_name.split(" ")[0]
   else if (user?.user_metadata?.full_name) firstName = user.user_metadata.full_name.split(" ")[0]
 
-  const memberSlot = !ready ? null : user ? (isHomeMember(plan) ? MY_PATH_LINK : null) : NAV.members
+  const memberSlot = ready && user && isHomeMember(plan) ? MY_PATH_LINK : null
   const s = SURFACES[surface] || SURFACES.day
   const tone = surface === "night" ? "night" : "day"
   const textLink = `whitespace-nowrap text-sm font-medium px-2 py-2 underline-offset-[6px] decoration-1 hover:underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F83] ${s.link}`
@@ -308,31 +309,22 @@ export default function Navbar({ surface = "day" }) {
 
           <div className="hidden lg:flex items-center gap-1">
             {NAV.primary.map((link) => {
-              const active = isActive(pathname, link.href)
+              const active = isActive(pathname, link.href, link.exact)
               return (
                 <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined} className={`${textLink} ${active ? s.current : ""}`}>
                   {link.label}
                 </Link>
               )
             })}
-            <button
-              type="button"
-              onClick={() => setSheet("menu")}
-              aria-haspopup="dialog"
-              aria-expanded={sheet === "menu"}
-              aria-controls="site-menu"
-              className={`${textLink} cursor-pointer`}
-            >
-              Library
-            </button>
           </div>
 
           <div className="ml-auto flex items-center gap-2 lg:gap-3 min-w-0">
-            <DoorLink tone={tone} current={isActive(pathname, NAV.door.href)} />
+            <DoorLink tone={tone} current={isActive(pathname, NAV.project.href)} />
 
             <div className="hidden lg:flex items-center">
               {!ready ? (
-                <div className="w-32 h-9" />
+                // About the width of "Sign in", what most visitors see.
+                <div className="w-16 h-9" />
               ) : user ? (
                 <>
                   {memberSlot ? (
@@ -356,11 +348,11 @@ export default function Navbar({ surface = "day" }) {
                     </Link>
                     <Link href="/tools/cyber-audit/results" onClick={closeMenu}
                       className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#475569] hover:bg-[#F8FAFC] hover:text-[#1D4ED8] focus-visible:bg-[#F1F5F9] focus-visible:outline-none transition-colors">
-                      <FileText className="w-4 h-4" aria-hidden="true" /> My Assessments
+                      <FileText className="w-4 h-4" aria-hidden="true" /> My assessments
                     </Link>
                     <Link href="/tools/policies" onClick={closeMenu}
                       className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#475569] hover:bg-[#F8FAFC] hover:text-[#1D4ED8] focus-visible:bg-[#F1F5F9] focus-visible:outline-none transition-colors">
-                      <ShieldCheck className="w-4 h-4" aria-hidden="true" /> My Policies
+                      <ShieldCheck className="w-4 h-4" aria-hidden="true" /> My policies
                     </Link>
                     <div className="border-t border-[#F1F5F9]" />
                     <button
@@ -373,14 +365,9 @@ export default function Navbar({ surface = "day" }) {
                   </Dropdown>
                 </>
               ) : (
-                <>
-                  <Link href="/tools/cyber-audit/login" className={textLink}>
-                    Sign in
-                  </Link>
-                  <Link href={NAV.members.href} aria-current={isActive(pathname, NAV.members.href) ? "page" : undefined} className={textLink}>
-                    {NAV.members.label}
-                  </Link>
-                </>
+                <Link href={NAV.signIn.href} aria-current={isActive(pathname, NAV.signIn.href) ? "page" : undefined} className={textLink}>
+                  {NAV.signIn.label}
+                </Link>
               )}
             </div>
 

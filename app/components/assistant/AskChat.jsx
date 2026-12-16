@@ -18,14 +18,17 @@
 // Everything else stays plain text. No HTML from the model reaches the DOM.
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { ArrowRight, Check, LifeBuoy, Lock, Map as MapIcon, Send, ShieldCheck } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { ArrowRight, Check, LifeBuoy, Lock, Map as MapIcon, Search, Send, ShieldCheck } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
+import { clearSubscriptionCache } from "@/lib/stripe/subscription"
+import { clearAccountPaths } from "@/lib/path/storage"
 import { DAILY_MESSAGE_CAP, MAX_CONTEXT_CHARS, MAX_QUESTION_CHARS, MONTHLY_TOKEN_CAP } from "@/lib/assistant/limits"
 import { loadLocal } from "@/lib/map/storage"
 import { assess } from "@/lib/map"
 import { summarize } from "@/lib/map/summary"
 import { MEMBERSHIP } from "@/lib/content/membership"
-import { EVENTS, track } from "@/lib/analytics"
+import SiteSearch from "@/app/components/nav/SiteSearch"
 
 const STARTERS = [
   "Someone says they're from my bank's fraud team. What do I do?",
@@ -187,58 +190,69 @@ function UsageMeter({ usage }) {
   )
 }
 
-// The locked panel for a signed-in non-member: the chat frame, disabled,
-// with one example question as the proof. Copy is MEMBERSHIP.ask.
-function NotMember() {
-  const viewed = useRef(false)
-  useEffect(() => {
-    if (viewed.current) return
-    viewed.current = true
-    track(EVENTS.joinViewed, { surface: "ask" })
-  }, [])
-  const price = MEMBERSHIP.prices.home.monthly
-  return (
-    <section aria-labelledby="ask-locked-title" className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-6">
-      <div className="rounded-2xl border border-[#1D4ED8]/20 bg-[#EFF6FF] p-5 sm:p-6">
-        <h2 id="ask-locked-title" className="flex items-center gap-2.5 text-lg font-bold text-[#0F172A]">
-          <Lock className="w-5 h-5 shrink-0 text-[#1D4ED8]" aria-hidden="true" />
-          {MEMBERSHIP.ask.headline}
-        </h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-[#334155]">{MEMBERSHIP.ask.body}</p>
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <Link
-            href="/pricing?door=home"
-            onClick={() => track(EVENTS.joinStarted, { surface: "ask", door: "home" })}
-            className="inline-flex items-center gap-1.5 bg-[#1D4ED8] text-white text-sm font-semibold px-5 py-2.5 rounded-lg hover:bg-[#1E40AF] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A]"
-          >
-            {MEMBERSHIP.ask.cta} for ${price} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </Link>
-          <Link
-            href="/check"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F766E] hover:text-[#115E59]"
-          >
-            <LifeBuoy className="w-4 h-4" aria-hidden="true" />
-            {MEMBERSHIP.ask.urgent}
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </Link>
-        </div>
-      </div>
+const LOGIN_HREF = "/tools/cyber-audit/login?next=%2Ftools%2Fask"
 
-      {/* The chat as members see it, shown but not usable. */}
-      <div aria-hidden="true" className="mt-4 select-none opacity-70">
-        <p className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#94A3B8] mb-2">For example</p>
-        <div className="flex justify-end">
-          <p className="max-w-[85%] rounded-2xl rounded-br-md bg-[#F1F5F9] px-4 py-2.5 text-[15px] text-[#475569]">
-            {MEMBERSHIP.ask.example}
-          </p>
-        </div>
-        <div className="mt-4 flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5">
-          <span className="flex-1 text-[15px] text-[#94A3B8]">Ask a question about your home or business security</span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#CBD5E1] px-4 py-2 text-sm font-semibold text-white">
-            Ask <Send className="w-3.5 h-3.5" />
-          </span>
-        </div>
+// The locked panel: sign in, or search the library. Since the studio rebrand
+// (Dec 15, 2026) it carries no join pitch and fires no join_viewed or
+// join_started. Who gets Ask is unchanged (canAccessAssistant, checked by
+// /api/assistant/usage). Copy is MEMBERSHIP.ask.
+//
+// Signed out (a session that expired here; proxy.js sends signed-out
+// visitors to sign in before this page loads), the button is a plain link to
+// sign in. Signed in to an account without Ask, the login page would send
+// them straight back, so the button signs out first (as the navbar does:
+// subscription cache and account paths cleared) and then opens sign-in.
+// "Search the library" opens the same on-device search as the navbar.
+function Locked({ signedIn }) {
+  const router = useRouter()
+  const [searching, setSearching] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+
+  const switchAccount = async () => {
+    if (leaving) return
+    setLeaving(true)
+    clearSubscriptionCache()
+    clearAccountPaths()
+    try {
+      await createClient().auth.signOut()
+    } finally {
+      router.push(LOGIN_HREF)
+    }
+  }
+
+  const primary =
+    "inline-flex items-center gap-1.5 bg-[#1D4ED8] text-white text-sm font-semibold px-5 py-2.5 rounded-lg hover:bg-[#1E40AF] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] disabled:opacity-60"
+
+  return (
+    <section aria-labelledby="ask-locked-title" className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
+      <h2 id="ask-locked-title" className="flex items-center gap-2.5 text-lg font-bold text-[#0F172A]">
+        <Lock className="w-5 h-5 shrink-0 text-[#1D4ED8]" aria-hidden="true" />
+        {MEMBERSHIP.ask.headline}
+      </h2>
+      <p className="mt-2 text-[15px] leading-relaxed text-[#334155]">
+        {signedIn ? MEMBERSHIP.ask.notMember : MEMBERSHIP.ask.signedOut}
+      </p>
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+        {signedIn ? (
+          <button type="button" onClick={switchAccount} disabled={leaving} className={primary}>
+            {MEMBERSHIP.ask.switchAccount} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        ) : (
+          <Link href={LOGIN_HREF} className={primary}>
+            {MEMBERSHIP.ask.signIn} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </Link>
+        )}
+        <button
+          type="button"
+          onClick={() => setSearching(true)}
+          aria-haspopup="dialog"
+          className="inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-[#1D4ED8] hover:text-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+        >
+          <Search className="w-4 h-4" aria-hidden="true" />
+          {MEMBERSHIP.ask.search}
+        </button>
       </div>
+      <SiteSearch open={searching} onClose={() => setSearching(false)} />
     </section>
   )
 }
@@ -461,23 +475,8 @@ export default function AskChat() {
   if (state === "loading") {
     return <Notice>Checking your membership...</Notice>
   }
-  if (state === "not-member") {
-    return (
-      <div className="space-y-5">
-        <NotMember />
-        <PrivacyNote />
-      </div>
-    )
-  }
-  if (state === "signed-out") {
-    return (
-      <Notice>
-        <p className="mb-3">Sign in to use the assistant.</p>
-        <Link href="/tools/cyber-audit/login?next=%2Ftools%2Fask" className="text-[#1D4ED8] font-semibold hover:text-[#1E40AF]">
-          Sign in
-        </Link>
-      </Notice>
-    )
+  if (state === "not-member" || state === "signed-out") {
+    return <Locked signedIn={state === "not-member"} />
   }
   if (state === "unavailable") {
     return (

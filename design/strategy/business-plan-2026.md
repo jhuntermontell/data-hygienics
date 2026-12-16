@@ -1,5 +1,7 @@
 # Data Hygienics Business Plan
 
+Superseded on Dec 15, 2026 by `studio-plan-2026.md`. Kept for the record.
+
 Oct 31, 2026 · @Hunter
 
 Owner's decision, Nov 4, 2026: this plan governs. Where it conflicts with `five-year-value-roadmap.md`, the October pivot, or any strategy note in this folder, this plan wins. The reconciliation below records what that reverses and what it leaves alone.
@@ -385,6 +387,8 @@ The brand personality in `design/brand-book/personality.md` (merged October 2026
 | This plan governs over the October pivot and the household roadmap; insurance layer and vendor facts return, legal track returns with the 17-control baseline, MSP stays paused | Decided Nov 4, 2026 |
 | Household work (Clear Path, Threat Check, Home map, Watch phase one) stays free and gets finished; no new household paid offer in 2027 | Decided Nov 4, 2026 |
 | The October 2026 brand personality stays; this appendix's design section is corrected to match | Decided Nov 4, 2026 |
+| Ministry Tech & Security Tune-Up runs as a 90-day test on one page (`/ministries`): hands-on, fixed-price help for churches and ministries, beside the platform. This plan still governs everything else: no change to the homepage, the navbar, the Verified roadmap or any product. Verified is never issued to an organization that received hands-on work. Review by Mar 15, 2027: keep it if at least one ministry has paid, otherwise remove the page and its links | Test, decided Dec 15, 2026 |
+| Data Hygienics becomes Hunter Montell's studio for US small businesses and nonprofits, including churches and ministries. The name, domain and logo stay. Launch offers: the Tech & Security Tune-Up (Ministry and Office), the Keep the Keys care plan, website rescue and setup, and AI Ground Rules. The founder's full name, photo and story return to the site, reversing the Nov 24 removal and the "Hunter only" rule. The free tools and library stay live. Verified is paused, and with it the insurance layer, vendor facts and legal track this plan was bringing back. Existing members keep what they bought; membership is no longer promoted. `studio-plan-2026.md` governs from this date. The Ministry Tune-Up test widens to the whole studio; the review stays Mar 15, 2027 | Decided Dec 15, 2026 |
 
 ### Glossary
 

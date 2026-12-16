@@ -171,7 +171,7 @@ export default function ThreatsIndexPage() {
                 We read the government reports, standards, and incident write-ups first, then write in plain English.
                 Each entry shows when we last reviewed it. We take no money from anyone we cite or recommend.{" "}
                 <Link href="/how-it-works" className="font-semibold text-[#1D4ED8] underline underline-offset-2">
-                  How we work
+                  How the research is done
                 </Link>
               </p>
             </div>

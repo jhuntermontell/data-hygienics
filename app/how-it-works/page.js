@@ -13,9 +13,11 @@ import { citationOrder, formatMonth } from "@/lib/content"
 import { breadcrumbSchema } from "@/lib/schema"
 import { SITE } from "@/lib/site"
 
-const title = "How We Research and Stay Independent | Data Hygienics"
+// The page is the library's method, so it is named for the research, not
+// for the studio's engagement process.
+const title = "How the research is done | Data Hygienics"
 const description =
-  "How Data Hygienics works, in three parts: procedure beats detection, independence is the product, and your home stays yours. Plus where our numbers come from."
+  "Three rules behind the research: procedure beats detection, independence is the product, and your home stays yours. Plus where our numbers come from."
 
 export const metadata = {
   title,
@@ -60,7 +62,7 @@ export default function HowWeWorkPage() {
       <SchemaScript
         schema={breadcrumbSchema([
           { name: "Data Hygienics", path: "/" },
-          { name: "How we work", path: "/how-it-works" },
+          { name: "How the research is done", path: "/how-it-works" },
         ])}
       />
       <Navbar surface="night" />

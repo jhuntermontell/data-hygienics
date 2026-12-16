@@ -68,6 +68,18 @@ const fmt = (n) => Number(n || 0).toLocaleString("en-US")
 // "Export my path" and "Delete my data" open the Path's own Export and
 // Start over controls (PathView's Manage row, #manage-path). Home members go
 // to the home path; everyone else here to the business path.
+// The status chip on each tool card. "Active" only when the member's access
+// includes the tool (lib/stripe/access.js), so a Home member or a free
+// account isn't told the Business tools are theirs. Otherwise a quiet label
+// says what is free.
+function ToolBadge({ on, offLabel }) {
+  return on ? (
+    <span className="text-[10px] font-semibold text-[#059669] bg-[#ECFDF5] px-1.5 py-0.5 rounded">Active</span>
+  ) : (
+    <span className="text-[10px] font-semibold text-[#475569] bg-[#F1F5F9] px-1.5 py-0.5 rounded">{offLabel}</span>
+  )
+}
+
 function pathFor(plan) {
   return plan === "member_home" ? "/path/home" : "/path/business"
 }
@@ -513,7 +525,7 @@ function DashboardContent() {
               <Link href="/pricing">
                 <Button size="sm" variant="outline">
                   <span className="flex items-center gap-2">
-                    Add Ongoing Protection <ArrowRight className="w-3.5 h-3.5" />
+                    Add Business membership <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </Button>
               </Link>
@@ -599,7 +611,7 @@ function DashboardContent() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-[#0F172A]">Cyber Audit</h3>
-                  <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">ACTIVE</span>
+                  <ToolBadge on={access.canTakeAssessment} offLabel="Quick check free" />
                 </div>
               </div>
               <p className="text-[#475569] text-xs mb-4">
@@ -645,7 +657,7 @@ function DashboardContent() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-[#0F172A]">Policy Library</h3>
-                  <span className="text-[10px] font-semibold text-[#059669] bg-[#ECFDF5] px-1.5 py-0.5 rounded">Active</span>
+                  <ToolBadge on={access.canAccessPolicies} offLabel="Free to start" />
                 </div>
               </div>
               <p className="text-[#475569] text-xs mb-4">
@@ -668,9 +680,7 @@ function DashboardContent() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-[#0F172A]">Incident Response Planner</h3>
-                  <span className="text-[10px] font-semibold text-[#059669] bg-[#ECFDF5] px-1.5 py-0.5 rounded">
-                    Active
-                  </span>
+                  <ToolBadge on={access.canAccessIRPlan} offLabel="Not in your plan" />
                 </div>
               </div>
               <p className="text-[#475569] text-xs mb-4">

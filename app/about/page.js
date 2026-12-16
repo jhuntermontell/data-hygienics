@@ -1,51 +1,71 @@
+import Link from "next/link"
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react"
 import Navbar from "@/app/components/Navbar"
 import Footer from "@/app/components/Footer"
 import SchemaScript from "@/app/components/SchemaScript"
-import Link from "next/link"
-import { ShieldCheck, Scale, Lightbulb, Briefcase, Building2, Heart, Laptop, DollarSign, House, Sparkles } from "lucide-react"
-import { breadcrumbSchema } from "@/lib/schema"
-import { SITE } from "@/lib/site"
 import FoldRule from "@/app/components/brand/FoldRule"
 import Readout from "@/app/components/brand/Readout"
+import Statement from "@/app/components/brand/Statement"
+import { NightSection, DaySection } from "@/app/components/brand/Surface"
+import { libraryMetadata } from "@/app/components/libraryHelpers"
+import ContactPaths from "@/app/components/studio/ContactPaths"
+import Portrait from "@/app/components/studio/Portrait"
+import { breadcrumbSchema, personSchema } from "@/lib/schema"
+import { ACCESS_RULES, CONTACT, PERSON, RESPONSE, STUDIO } from "@/lib/content/studio"
+import { ABOUT } from "@/lib/content/about"
 
-export const metadata = {
-  title: "About Data Hygienics",
-  description: "Data Hygienics is the independent field guide to living and working securely alongside AI, for households and small businesses.",
-  alternates: { canonical: `${SITE.url}/about` },
+// About Hunter Montell, in the first person. Copy lives in
+// lib/content/about.js; the shared facts (the AI paragraph, capacity,
+// response promise, credentials, access rules) come from
+// lib/content/studio.js. Eight sections: who, the story, what he kept seeing,
+// how he uses AI, how he works, background, the free tools, and the ask.
+//
+// Unconfirmed facts: the specific background (story.confirmed and
+// PERSON.background) renders only when PERSON.factsConfirmed is true, or in
+// local review with NEXT_PUBLIC_SHOW_DRAFTS=1, where it is marked as a draft.
+// Production shows the general line (story.safe) until then.
+//
+// The page reads complete without a photo: Portrait renders nothing while
+// PERSON.portrait is null, and the hero only becomes two columns once it isn't.
+
+const SHOW_DRAFTS = process.env.NEXT_PUBLIC_SHOW_DRAFTS === "1"
+const SHOW_FACTS = PERSON.factsConfirmed || SHOW_DRAFTS
+const FACTS_ARE_DRAFTS = SHOW_FACTS && !PERSON.factsConfirmed
+const HAS_PORTRAIT = Boolean(PERSON.portrait?.src)
+
+const H2 = "font-display font-semibold text-[1.875rem] sm:text-[2.5rem] leading-[1.08] tracking-[-0.02em] text-balance"
+const H3 = "font-display font-semibold text-[1.3125rem] leading-tight tracking-[-0.01em] text-[#0F172A]"
+const TEXT_LINK =
+  "text-[15px] font-semibold text-[#1D4ED8] underline underline-offset-4 hover:text-[#1E40AF] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+const NIGHT_TEXT_LINK =
+  "text-[15px] font-semibold text-white underline underline-offset-4 decoration-night-line-2 hover:decoration-white rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F83]"
+
+// Background columns: credentials and independence always, plus where he has
+// worked once those facts may show.
+const BACKGROUND_GRID = SHOW_FACTS ? "md:grid-cols-2 lg:grid-cols-3" : "md:grid-cols-2 max-w-5xl"
+
+export const metadata = libraryMetadata({ title: ABOUT.metaTitle, description: ABOUT.metaDescription, path: "/about" })
+
+function DraftNote({ className = "" }) {
+  return (
+    <Readout label className={`inline-block border border-dashed border-[#94A3B8] px-2.5 py-1 ${className}`}>
+      {ABOUT.draftNote}
+    </Readout>
+  )
 }
 
-const beliefs = [
-  {
-    icon: Lightbulb,
-    title: "Clarity is a right, not a luxury",
-    text: "Every household and every business owner deserves to understand their security in plain English. Not just the ones who can afford a dedicated security team.",
-  },
-  {
-    icon: Scale,
-    title: "Independence matters",
-    text: "We sell only our own membership and business tools, and we say so wherever they appear. We take no referral fees, use no affiliate links and have no financial relationship with any company we write about. That independence is the foundation for everything else.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Knowledge changes outcomes",
-    text: "When an owner or office manager can walk into a conversation with their IT provider and ask the right questions, better decisions get made. We exist to make that possible.",
-  },
-]
-
-const industries = [
-  { icon: House, label: "Households and Families" },
-  { icon: Briefcase, label: "Small Businesses" },
-  { icon: Heart, label: "Medical Practices" },
-  { icon: Building2, label: "Owner-run offices" },
-  { icon: DollarSign, label: "Financial Services" },
-  { icon: Laptop, label: "Solo creators and remote workers" },
-]
+function Bullet() {
+  return <span aria-hidden="true" className="mt-[0.6em] h-1.5 w-1.5 shrink-0 bg-[#0F8F83]" />
+}
 
 export default function About() {
+  const { hero, story, seeing, ai, howIWork, background, library, closing } = ABOUT
+
   return (
     <>
       <SchemaScript
         schema={[
+          personSchema(),
           breadcrumbSchema([
             { name: "Data Hygienics", path: "/" },
             { name: "About", path: "/about" },
@@ -53,118 +73,225 @@ export default function About() {
         ]}
       />
       <Navbar surface="night" />
-      <main className="min-h-screen bg-white text-[#0F172A]">
-        {/* Hero */}
-        <section aria-labelledby="about-title" className="bg-night text-night-ink px-4 sm:px-6 pt-28 sm:pt-36 pb-16 sm:pb-24">
-          <div className="max-w-7xl mx-auto">
+      <main className="bg-white text-[#0F172A]">
+        {/* Who */}
+        <NightSection
+          aria-labelledby="about-title"
+          className="pt-28 sm:pt-36 pb-16 sm:pb-24"
+          innerClassName={HAS_PORTRAIT ? "grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-16 items-end" : ""}
+        >
+          <div>
             <FoldRule tone="night" draw />
             <Readout tone="night" label className="mt-7">
-              About Data Hygienics
+              {hero.eyebrow}
             </Readout>
-            <h1 id="about-title" className="mt-4 max-w-4xl font-display font-semibold text-[2.5rem] sm:text-[3.5rem] lg:text-[4rem] leading-[1.02] tracking-[-0.03em] text-balance">
-              Built from the inside out
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg sm:text-[1.1875rem] leading-relaxed text-night-ink-2">
-              Data Hygienics exists because the gap between cybersecurity expertise and the people who need it most is too wide, and too costly, to ignore.
-            </p>
+            <Statement id="about-title" className="mt-4 max-w-5xl">
+              {hero.statement}
+            </Statement>
+            <p className="mt-7 max-w-2xl text-lg sm:text-[1.1875rem] leading-relaxed text-night-ink-2">{hero.lede}</p>
+            <Readout tone="night" className="mt-7">
+              {STUDIO.serviceArea.onSite} · {STUDIO.serviceArea.remote}
+            </Readout>
           </div>
-        </section>
+          <Portrait preload />
+        </NightSection>
 
-        {/* AI-era mission */}
-        <section aria-labelledby="mission-heading" className="py-16 sm:py-24 px-4 sm:px-6 bg-white">
-          <div className="max-w-3xl mx-auto border border-[#E2E8F0] bg-[#F8FAFC] p-6 sm:p-8">
-            <div className="flex items-center gap-3">
-              <Sparkles className="w-5 h-5 text-[#0F766E]" aria-hidden="true" />
-              <h2 id="mission-heading" className="font-display font-semibold text-[1.5rem] sm:text-[1.75rem] tracking-[-0.015em] text-[#0F172A]">
-                The mission, updated for AI
-              </h2>
-            </div>
-            <div className="mt-4 space-y-4 text-[#475569] text-lg leading-relaxed">
-              <p>
-                AI changed the job. The tools that help you draft an email also help a scammer clone a voice, polish a phishing message or fake an invoice.
-              </p>
-              <p>
-                So Data Hygienics became the independent field guide to living and working securely alongside AI, for households and small businesses. We research first, cite every number, and tell you what to do next.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* What We Believe */}
-        <section className="py-16 sm:py-24 px-4 sm:px-6 bg-white">
-          <div className="max-w-7xl mx-auto">
+        {/* The story */}
+        <DaySection aria-labelledby="story-heading" className="py-16 sm:py-24">
+          <div className="max-w-3xl">
             <FoldRule />
-            <h2 className="mt-7 font-display font-semibold text-[1.875rem] sm:text-[2.5rem] leading-[1.08] tracking-[-0.02em] text-[#0F172A] mb-12">
-              What we believe
+            <h2 id="story-heading" className={`mt-7 ${H2}`}>
+              {story.heading}
             </h2>
-            <div className="grid md:grid-cols-3 gap-10 md:gap-6">
-              {beliefs.map((b) => {
-                const Icon = b.icon
-                return (
-                  <div key={b.title}>
-                    <FoldRule />
-                    <Icon className="mt-5 w-5 h-5 text-[#0F766E]" aria-hidden="true" />
-                    <h3 className="mt-3 font-display font-semibold text-[1.3125rem] leading-tight tracking-[-0.01em] text-[#0F172A]">{b.title}</h3>
-                    <p className="mt-2 text-[#475569] text-[0.9375rem] leading-relaxed">{b.text}</p>
-                  </div>
-                )
-              })}
+            {FACTS_ARE_DRAFTS ? <DraftNote className="mt-5" /> : null}
+            <div className="mt-6 space-y-5 text-[#475569] text-lg leading-relaxed">
+              {(SHOW_FACTS ? story.confirmed : story.safe).map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+              <p>{story.now}</p>
             </div>
           </div>
-        </section>
+        </DaySection>
 
-        {/* Who We Serve */}
-        <section className="py-16 sm:py-24 px-4 sm:px-6 bg-[#F8FAFC] border-y border-[#E2E8F0]">
-          <div className="max-w-7xl mx-auto">
-            <h2 className="font-display font-semibold text-[1.875rem] sm:text-[2.5rem] leading-[1.08] tracking-[-0.02em] text-[#0F172A] mb-12 max-w-3xl text-balance">
-              Built for households and organizations like yours
+        {/* What he kept seeing */}
+        <DaySection field aria-labelledby="seeing-heading" className="py-16 sm:py-24 border-y border-[#E2E8F0]">
+          <div className="max-w-3xl">
+            <h2 id="seeing-heading" className={H2}>
+              {seeing.heading}
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 mb-8">
-              {industries.map((ind) => {
-                const Icon = ind.icon
-                return (
-                  <div key={ind.label} className="flex items-center gap-3 bg-white border border-[#E2E8F0] px-5 py-4">
-                    <Icon className="w-5 h-5 text-[#1D4ED8] shrink-0" />
-                    <span className="text-sm font-medium text-[#0F172A]">{ind.label}</span>
-                  </div>
-                )
-              })}
+            <blockquote className="mt-8 border-l-[3px] border-[#0F8F83] pl-6 py-1">
+              <p className="font-display font-medium text-[1.375rem] sm:text-[1.625rem] leading-[1.35] tracking-[-0.01em] text-[#0F172A]">
+                &ldquo;{seeing.quote}&rdquo;
+              </p>
+            </blockquote>
+            <div className="mt-8 space-y-4 text-[#475569] text-lg leading-relaxed">
+              {seeing.body.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
             </div>
-            <p className="text-[#475569] text-base">
-              If security landed in your lap, at home or at work, this was built for you.
-            </p>
           </div>
-        </section>
+        </DaySection>
 
-        {/* Closing CTA */}
-        <section aria-labelledby="about-cta-heading" className="py-16 sm:py-24 px-4 sm:px-6 bg-white">
-          <div className="max-w-7xl mx-auto flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        {/* How he uses AI */}
+        <NightSection aria-labelledby="ai-heading" className="py-16 sm:py-24">
+          <div className="max-w-3xl">
+            <FoldRule tone="night" />
+            <Readout tone="night" label className="mt-7">
+              {ai.eyebrow}
+            </Readout>
+            <h2 id="ai-heading" className={`mt-3 ${H2}`}>
+              {ai.heading}
+            </h2>
+            <p className="mt-6 text-lg sm:text-[1.1875rem] leading-relaxed text-night-ink-2">{STUDIO.ai.long}</p>
+          </div>
+        </NightSection>
+
+        {/* How he works, and how client access is handled */}
+        <DaySection
+          aria-labelledby="how-heading"
+          className="py-16 sm:py-24"
+          innerClassName="grid gap-12 lg:grid-cols-2 lg:gap-16 items-start"
+        >
+          <div>
+            <FoldRule />
+            <h2 id="how-heading" className={`mt-7 ${H2}`}>
+              {howIWork.heading}
+            </h2>
+            <div className="mt-6 space-y-4 text-[#475569] text-lg leading-relaxed">
+              <p>{howIWork.projects}</p>
+              <p>
+                {RESPONSE.firstPerson} {howIWork.notEmergency}
+              </p>
+              <p>{howIWork.price}</p>
+            </div>
+            <Readout className="mt-6">{STUDIO.capacity}</Readout>
+            <div className="mt-7 flex flex-col items-start gap-3">
+              <Link href={howIWork.servicesLink.href} className={`group inline-flex items-center gap-1.5 ${TEXT_LINK}`}>
+                {howIWork.servicesLink.label}
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+              </Link>
+              <Link href={CONTACT.urgentPath} className={TEXT_LINK}>
+                {howIWork.urgentLink}
+              </Link>
+            </div>
+          </div>
+          <div className="border border-[#E2E8F0] bg-[#F8FAFC] p-6 sm:p-7">
+            <Readout label>{ACCESS_RULES.eyebrow}</Readout>
+            <h3 className={`mt-2 ${H3}`}>{ACCESS_RULES.heading}</h3>
+            <ul className="mt-5 space-y-3 list-none p-0 m-0">
+              {howIWork.accessRules.map((rule) => (
+                <li key={rule} className="flex gap-2.5 text-[0.9375rem] leading-relaxed text-[#475569]">
+                  <Check className="mt-1 w-4 h-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                  <span>{rule}</span>
+                </li>
+              ))}
+            </ul>
+            <Readout className="mt-6">{ACCESS_RULES.readout}</Readout>
+          </div>
+        </DaySection>
+
+        {/* Background, credentials and independence */}
+        <DaySection field aria-labelledby="background-heading" className="py-16 sm:py-24 border-y border-[#E2E8F0]">
+          <FoldRule />
+          <h2 id="background-heading" className={`mt-7 ${H2}`}>
+            {background.heading}
+          </h2>
+          <div className={`mt-10 grid gap-x-10 gap-y-12 ${BACKGROUND_GRID}`}>
+            {SHOW_FACTS ? (
+              <div>
+                <FoldRule />
+                <h3 className={`mt-5 ${H3}`}>{background.workedHeading}</h3>
+                {FACTS_ARE_DRAFTS ? <DraftNote className="mt-3" /> : null}
+                <ul className="mt-4 space-y-3 list-none p-0 m-0">
+                  {PERSON.background.map((line) => (
+                    <li key={line} className="flex gap-3 text-[0.9375rem] leading-relaxed text-[#334155]">
+                      <Bullet />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             <div>
-            <h2 id="about-cta-heading" className="font-display font-semibold text-[1.875rem] sm:text-[2.5rem] leading-[1.08] tracking-[-0.02em] text-[#0F172A] mb-3">
-              Start where you are
-            </h2>
-            <p className="text-[#475569] text-base">
-              Pick a door. Everything we publish is free to read.
-            </p>
+              <FoldRule />
+              <h3 className={`mt-5 ${H3}`}>{background.credentialsHeading}</h3>
+              <ul className="mt-4 space-y-3 list-none p-0 m-0">
+                {PERSON.credentials.map((credential) => (
+                  <li key={credential.name} className="flex gap-3 text-[0.9375rem] leading-relaxed text-[#334155]">
+                    <Bullet />
+                    <span>
+                      {credential.name}
+                      {credential.url ? (
+                        <>
+                          {" · "}
+                          <a
+                            href={credential.url}
+                            target="_blank"
+                            rel="noopener"
+                            className="group inline-flex items-center gap-1 font-semibold text-[#1D4ED8] underline underline-offset-4 hover:text-[#1E40AF] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+                          >
+                            {background.credentialLink}
+                            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span className="sr-only"> (opens in a new tab)</span>
+                          </a>
+                        </>
+                      ) : null}
+                    </span>
+                  </li>
+                ))}
+                <li className="flex gap-3 text-[0.9375rem] leading-relaxed text-[#334155]">
+                  <Bullet />
+                  <span>{background.frameworks}</span>
+                </li>
+                <li className="flex gap-3 text-[0.9375rem] leading-relaxed text-[#334155]">
+                  <Bullet />
+                  <span>{PERSON.apps}</span>
+                </li>
+              </ul>
             </div>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Link
-                href="/household"
-                className="inline-flex items-center justify-center gap-2 bg-[#0F766E] text-white font-semibold text-[15px] px-6 h-12 hover:bg-[#115E59] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F83]"
-              >
-                <House className="w-4 h-4" aria-hidden="true" />
-                For my home
+            <div>
+              <FoldRule />
+              <h3 className={`mt-5 ${H3}`}>{background.independenceHeading}</h3>
+              <p className="mt-4 text-[0.9375rem] leading-relaxed text-[#334155]">{background.independence}</p>
+              <Readout className="mt-4">{STUDIO.independenceReadout}</Readout>
+            </div>
+          </div>
+        </DaySection>
+
+        {/* The free tools and library */}
+        <DaySection aria-labelledby="library-heading" className="py-16 sm:py-24">
+          <div className="max-w-3xl">
+            <FoldRule />
+            <h2 id="library-heading" className={`mt-7 ${H2}`}>
+              {library.heading}
+            </h2>
+            <p className="mt-5 text-[#475569] text-lg leading-relaxed">{library.body}</p>
+            <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-x-8 gap-y-3">
+              <Link href={library.primary.href} className={`group inline-flex items-center gap-1.5 ${TEXT_LINK}`}>
+                {library.primary.label}
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
               </Link>
-              <Link
-                href="/business"
-                className="inline-flex items-center justify-center gap-2 bg-[#1D4ED8] text-white font-semibold text-[15px] px-6 h-12 hover:bg-[#1E40AF] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F83]"
-              >
-                <Briefcase className="w-4 h-4" aria-hidden="true" />
-                For my business
+              <Link href={library.secondary.href} className={TEXT_LINK}>
+                {library.secondary.label}
               </Link>
             </div>
           </div>
-        </section>
+        </DaySection>
+
+        {/* The ask: the three ways to reach Hunter */}
+        <NightSection aria-labelledby="closing-heading" className="py-16 sm:py-24">
+          <div className="max-w-2xl">
+            <FoldRule tone="night" />
+            <h2 id="closing-heading" className={`mt-7 mb-3 ${H2}`}>
+              {closing.heading}
+            </h2>
+            <p className="text-lg leading-relaxed text-night-ink-2">{closing.body}</p>
+            <Link href={closing.secondary.href} className={`mt-4 inline-block ${NIGHT_TEXT_LINK}`}>
+              {closing.secondary.label}
+            </Link>
+          </div>
+          <ContactPaths tone="night" className="mt-10" formLabel={closing.form.label} />
+        </NightSection>
       </main>
       <Footer />
     </>

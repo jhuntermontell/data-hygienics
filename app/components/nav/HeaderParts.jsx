@@ -1,24 +1,30 @@
 "use client"
 import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 import { NAV } from "@/lib/site"
 
-// The Threat Check door: the one outlined action in the header, on every
-// page, signed in or not. A small teal hexagon marks it.
-export function DoorLink({ tone = "day", onClick, current = false, label = NAV.door.label }) {
+// The "Book a free call" door to the intake form: the one outlined action in
+// the header and the menu sheet, on every page, signed in or not. It always
+// reads NAV.project and takes no label. The arrow shows from 640px; from
+// 360px to 639px only the label fits beside the wordmark; below 360px only
+// the arrow shows and the label stays for screen readers.
+export function DoorLink({ tone = "day", onClick, current = false }) {
   const colors =
     tone === "night"
       ? "border-white text-white hover:bg-night-raised"
       : "border-[#0F172A] text-[#0F172A] hover:bg-[#F8FAFC]"
   return (
     <Link
-      href={NAV.door.href}
+      href={NAV.project.href}
       onClick={onClick}
       aria-current={current ? "page" : undefined}
-      className={`inline-flex items-center gap-2 h-10 px-2.5 sm:px-4 border text-[0.8125rem] sm:text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F83] ${colors}`}
+      className={`group inline-flex items-center gap-2 h-10 px-2.5 sm:px-4 border text-[0.8125rem] sm:text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F83] ${colors}`}
     >
-      <span aria-hidden="true" className="w-[7px] h-[7px] bg-[#0F8F83] [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]" />
-      {/* Below 360px only the mark shows; the label stays for screen readers. */}
-      <span className="max-[359px]:sr-only">{label}</span>
+      <span className="max-[359px]:sr-only">{NAV.project.label}</span>
+      <ArrowRight
+        aria-hidden="true"
+        className="hidden max-[359px]:block sm:block w-4 h-4 shrink-0 text-[#0F8F83] group-hover:translate-x-0.5 transition-transform"
+      />
     </Link>
   )
 }

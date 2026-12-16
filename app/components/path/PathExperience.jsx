@@ -61,8 +61,9 @@ export default function PathExperience({ audience, links }) {
   const joinedParam = params.get("joined") === "1"
   const [joinedOpen, setJoinedOpen] = useState(joinedParam)
   // The plan behind the session usePathRecord already read, looked up once
-  // per signed-in user through the cached subscription. `plan` is undefined
-  // until known (or when it couldn't be read), null when signed out.
+  // per signed-in user through the cached subscription, for the JoinedBanner.
+  // `plan` is undefined until known (or when it couldn't be read), null when
+  // signed out.
   const [planState, setPlanState] = useState({ userId: null, plan: undefined })
   const plan = !ready ? undefined : !user ? null : planState.userId === user.id ? planState.plan : undefined
   const userId = user?.id || null
@@ -208,7 +209,9 @@ export default function PathExperience({ audience, links }) {
             }}
             onExit={() => {
               if (editing) setEditing(false)
-              else window.location.assign("/#start")
+              // The Clear Path's front door moved off the homepage in the
+              // studio rebrand: /tools#clear-path links both paths.
+              else window.location.assign("/tools#clear-path")
             }}
             onComplete={(latest) => complete(latest || answers)}
           />
@@ -238,11 +241,11 @@ export default function PathExperience({ audience, links }) {
 
   const view = record.answers.style || "do"
 
-  // Small dated flags ride in answers, like `style`, so they survive the
-  // account save and sync without a new column: joinDismissedAt ("Not now"
-  // on the JoinCard) and nudgedAt (the one-time member nudge).
-  const onStamp = (key) =>
-    update((current) => ({ ...current, answers: { ...current.answers, [key]: new Date().toISOString() } }))
+  // Saved paths may carry two small dated flags in answers, joinDismissedAt
+  // (the old JoinCard's "Not now") and nudgedAt (the old member nudge). The
+  // Path no longer writes or reads them since the studio rebrand, but every
+  // update here spreads the current answers, so they stay as stored. Never
+  // rename or reuse those keys.
 
   return (
     <div>
@@ -266,9 +269,6 @@ export default function PathExperience({ audience, links }) {
         user={user}
         view={view}
         onView={(style) => update((current) => ({ ...current, answers: { ...current.answers, style } }))}
-        plan={plan}
-        flags={{ joinDismissedAt: record.answers.joinDismissedAt, nudgedAt: record.answers.nudgedAt }}
-        onStamp={onStamp}
         onEdit={() => {
           setDraft(record.answers)
           setEditing(true)

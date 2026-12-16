@@ -15,9 +15,9 @@ import { LINKS } from "@/lib/email-check/explain"
 // outside /tools/* so proxy.js never asks for a session.
 
 const PATH = "/email-check"
-const TITLE = "Email Spoofing Check: read your SPF, DKIM and DMARC records | Data Hygienics"
+const TITLE = "Email Spoofing Check: SPF, DKIM and DMARC | Data Hygienics"
 const DESCRIPTION =
-  "Free, no login. Type your business email domain and read, in plain English, what your SPF, DMARC and DKIM records tell other mail servers about email sent in your name."
+  "Free, no login. Type your email domain and read, in plain English, what your SPF, DKIM and DMARC records tell mail servers about email sent in your name."
 
 export const metadata = libraryMetadata({ title: TITLE, description: DESCRIPTION, path: PATH })
 
