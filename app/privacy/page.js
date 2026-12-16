@@ -25,6 +25,8 @@ export default function PrivacyPage() {
               <li><strong>Payment information:</strong> Processed by Stripe. We never see or store your card number.</li>
               <li><strong>Usage data:</strong> Pages visited, features used. No third-party ad trackers.</li>
               <li><strong>Your Path:</strong> Your Clear Path answers and progress live in your browser. They reach our database only if you save your path to an account, and you can export or delete them at any time.</li>
+              {/* Studio rebrand, Dec 2026: owner to review with counsel */}
+              <li><strong>Your Home map:</strong> Your devices and accounts live in your browser and in any file you save. If you are signed in, only the counts per outcome, the number of items and the date of your last check reach our database, never the devices or accounts themselves.</li>
               <li><strong>Questions to Ask:</strong> If you are a member and use Ask Data Hygienics, the question you type and the recent conversation are sent to Anthropic, our AI provider, to produce the answer. We store a count of your usage, never the questions or the answers.</li>
               {/* Studio rebrand, Dec 2026: owner to review with counsel */}
               <li><strong>Project inquiries:</strong> If you use the form at <Link href="/start-a-project" className="text-[#1D4ED8] underline underline-offset-2">Start a project</Link>, we collect what you choose to tell us. That is what you need help with, the kind of organization, about how many people have a login, when you would like the work done, your name, your organization&apos;s name and your email address. If you answer them, it also includes where your email runs, your budget, who else needs to say yes, your website or email domain, your phone number, how you would like to be reached and any note you add. We also record which page sent you to the form, such as the ministry page, but never anything personal in a web address.</li>
@@ -60,12 +62,16 @@ export default function PrivacyPage() {
               {/* Studio rebrand, Dec 2026: owner to review with counsel */}
               <li><strong>Supabase</strong> (our database provider) stores your data, including project inquiries, on encrypted servers in the United States.</li>
               <li><strong>Stripe</strong> (our payment processor) handles payment data under PCI DSS Level 1 certification.</li>
-              <li><strong>Anthropic</strong> (our AI provider) processes questions sent to Ask Data Hygienics to produce the answer. Anthropic does not use API data to train its models, and we do not store your questions.</li>
+              <li><strong>Anthropic</strong> (our AI provider) processes questions sent to Ask Data Hygienics to produce the answer, and, if you are a member and ask the Home map to read a photo of a device label or a screenshot of a device list, that image, sent with nothing about you. Anthropic does not use API data to train its models, and we do not store your questions or images.</li>
               <li><strong>Vercel</strong> (our hosting provider) serves the site and runs our cookie-free page analytics, which do not identify you.</li>
               {/* Studio rebrand, Dec 2026: owner to review with counsel */}
               <li><strong>Resend</strong> (our email provider) delivers the email that brings your inquiry, with your answers, to Hunter, and the reply that confirms it arrived.</li>
               {/* Studio rebrand, Dec 2026: owner to review with counsel */}
-              <li><strong>Cal.com</strong> (our scheduling provider) runs the calendar on the page you see after sending an inquiry. When the calendar loads, your name and email are passed to it so you don&apos;t type them twice. If you book a call, Cal.com holds the booking and sends the reminders.</li>
+              <li><strong>Google Workspace</strong> (our email host) holds Hunter&apos;s inbox, where your inquiry email and any replies are kept.</li>
+              {/* Studio rebrand, Dec 2026: owner to review with counsel */}
+              <li><strong>Formspree</strong> (our form provider) receives what you send through the <Link href="/contact" className="text-[#1D4ED8] underline underline-offset-2">contact form</Link> and forwards it to us by email.</li>
+              {/* Studio rebrand, Dec 2026: owner to review with counsel */}
+              <li><strong>Cal.com</strong> (our scheduling provider) runs the calendar on the page you see after sending an inquiry. When the calendar loads, your name, your email and the needs you picked are passed to it, so you don&apos;t type them twice and Hunter can see what the call is about. If you book a call, Cal.com holds the booking and sends the reminders.</li>
             </ul>
             <p className="text-[#475569] text-sm leading-relaxed mt-3">
               We do not share your data with any other third parties.

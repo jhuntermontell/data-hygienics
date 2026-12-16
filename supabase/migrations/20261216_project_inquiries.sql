@@ -23,12 +23,13 @@
 -- anon or authenticated. Only the service role (which bypasses RLS) reads or
 -- writes this table. Never add a policy that lets a browser read it.
 --
--- Retention: inquiries marked `lost` or `no_reply` are deleted 12 months
--- after they arrived, and the privacy page says so. Until that runs on a
--- schedule, run this by hand once a month:
+-- Retention: an inquiry that didn't become a project (any status but
+-- `won`) is deleted 12 months after it arrived, and the privacy page says
+-- so. A won inquiry is kept as the engagement letter says. Until that runs
+-- on a schedule, run this by hand once a month:
 --
 --   DELETE FROM project_inquiries
---   WHERE status IN ('lost', 'no_reply')
+--   WHERE status <> 'won'
 --     AND created_at < now() - INTERVAL '12 months';
 --
 -- Idempotent: re-running is safe.

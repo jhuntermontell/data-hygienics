@@ -47,7 +47,8 @@ export default function TermsPage() {
           <section>
             <h2 className="text-lg font-semibold text-[#0F172A] mb-3">3. Payments and Refunds</h2>
             <ul className="space-y-2 text-[#475569] text-sm leading-relaxed">
-              <li>Subscriptions bill monthly and renew automatically.</li>
+              {/* Studio rebrand, Dec 2026: owner to review with counsel */}
+              <li>Subscriptions bill monthly or yearly, as you choose, and renew automatically.</li>
               <li>You can cancel at any time through your billing portal.</li>
               <li>We offer a 7-day refund on first-time subscriptions if you are not satisfied. Contact <a href="mailto:support@datahygienics.com" className="text-[#1D4ED8] underline underline-offset-2">support@datahygienics.com</a>.</li>
               <li>One-time purchases are non-refundable after report download.</li>
