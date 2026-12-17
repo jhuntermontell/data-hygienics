@@ -15,8 +15,9 @@ import { SERVICES } from "@/lib/content/services"
 import { fillDeep, formatUsd, formatUsdRange } from "@/lib/studio"
 
 // The services index: the studio's four offers in rank order (the order of
-// OFFERS in lib/content/studio.js), each with its prices, then what Hunter
-// doesn't do and the three ways to reach him. Copy lives in
+// OFFERS in lib/content/studio.js), each with its prices, then what we don't
+// do and the ways to reach us. The page speaks as "we" and never names
+// Hunter (owner decision, Dec 17, 2026). Copy lives in
 // lib/content/services.js. Every price is rendered from OFFERS, either here
 // (tables and ranges) or through a token that fillDeep() swaps in; none is
 // typed. The anchors #keep-the-keys, #websites and #ai-ground-rules are
@@ -391,7 +392,7 @@ export default function ServicesPage() {
           <CtaRow id={aiGroundRules.id} cta={aiGroundRules.cta} className="mt-12" />
         </DaySection>
 
-        {/* What Hunter doesn't do */}
+        {/* What we don't do */}
         <DaySection aria-labelledby="not-for-heading" className="py-16 sm:py-24">
           <FoldRule />
           <Readout label className="mt-7">
@@ -416,7 +417,7 @@ export default function ServicesPage() {
           </Link>
         </DaySection>
 
-        {/* Closing: the three ways to reach Hunter */}
+        {/* Closing: the ways to reach us */}
         <NightSection aria-labelledby="closing-heading" className="py-16 sm:py-24">
           <FoldRule tone="night" />
           <h2 id="closing-heading" className={`mt-7 ${H2}`}>

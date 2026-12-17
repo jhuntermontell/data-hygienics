@@ -903,6 +903,11 @@ for (const [key, hub] of Object.entries(HUBS)) {
 // name a same-day response in order to rule it out. A {token} that fill()
 // in lib/studio.js doesn't know is a warning, since a page may fill its own
 // (a visitor's first name) at render time.
+//
+// The voice (owner decision, Dec 17, 2026): the studio speaks as "we", and
+// "we" is one person, so a made-up team ("our team", "our experts") is an
+// error. Phrases that read as machine-written are warnings, and so is a
+// readout of more than two items (readouts carry facts, not slogans).
 const STUDIO_FILES = [
   "lib/content/studio.js",
   "lib/content/tune-up.js",
@@ -923,6 +928,13 @@ let studioFiles = 0
   const RESPONSE_PROMISES = [/\bsame[\s-]day\b/i, /\b24\s*\/\s*7\b/, /\bright away\b/i]
   const LINK = /^(https?:|mailto:|tel:|\/)/
   const TRAILING_PERIOD_S = /(?<!\.)\.\s*$/
+  const INVENTED_TEAM = /\bour (team|staff|technicians|experts|specialists|engineers)\b|\bsomeone on our team\b/i
+  const AI_TELLS = [
+    /\bnot just\b/i, /\bstart to finish\b/i, /\bno wrong answers\b/i, /\bpeace of mind\b/i,
+    /\bseamless(ly)?\b/i, /\brobust\b/i, /\bcomprehensive\b/i, /\btailored\b/i, /\bempower/i,
+    /\bjourney\b/i, /\bleverag(e|ing)\b/i, /\bstreamlin/i, /\belevate\b/i, /\bunlock\b/i,
+    /\bin plain English\b/i, /\bhassle[- ]free\b/i, /\bwe've got you covered\b/i,
+  ]
 
   for (const [name, amount] of Object.entries(PRICE_TOKENS)) {
     if (!Number.isFinite(amount) || amount <= 0) err("studio lib/studio.js", `price token {${name}} is not a positive whole-dollar amount`)
@@ -958,6 +970,9 @@ let studioFiles = 0
           }
         }
         for (const re of BANNED) if (re.test(text)) warn(where, `tone: ${re}`)
+        if (INVENTED_TEAM.test(text)) err(where, `"${text.match(INVENTED_TEAM)[0]}"; the studio is one person, so never invent a team`)
+        for (const re of AI_TELLS) if (re.test(text)) warn(where, `reads as machine-written: "${text.match(re)[0]}"`)
+        if (key === "readout" && text.split(" · ").length > 2) warn(where, `readout with more than two items: "${text.slice(0, 80)}"`)
         for (const [, token] of text.matchAll(/\{([A-Za-z][A-Za-z0-9]*)\}/g)) {
           if (!knownTokens.has(token)) warn(where, `unknown token {${token}}; add it to lib/studio.js or fill it at render time`)
         }

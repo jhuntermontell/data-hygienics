@@ -11,9 +11,9 @@ import { contactTopic } from "./topics"
 // the keys in ./topics.js, so nothing typed into the URL is shown or sent.
 
 export const metadata = libraryMetadata({
-  title: "Contact Hunter Montell | Data Hygienics",
+  title: "Contact us | Data Hygienics",
   description:
-    "Send Hunter Montell a question, a correction or work you'd like help with. He replies by the end of the next business day.",
+    "Send us a question, a correction or a note about work you'd like help with. We reply by the end of the next business day.",
   path: "/contact",
 })
 
@@ -31,11 +31,11 @@ export default async function ContactPage({ searchParams }) {
             Contact
           </Readout>
           <h1 className="mt-3 font-display font-semibold text-[2.5rem] sm:text-[3.25rem] text-[#0F172A] leading-[1.04] tracking-[-0.03em] text-balance">
-            Write to Hunter
+            Send us a note
           </h1>
           <p className="mt-5 text-[#475569] text-base sm:text-lg leading-relaxed">
-            Send Hunter Montell a question, a correction to something on this site, or work you&apos;d like help with.
-            He replies by the end of the next business day, to the email address you give.
+            Ask a question, point out something we got wrong, or tell us about work you&apos;d like help with. We reply by
+            the end of the next business day, to the email address you give.
           </p>
         </header>
 

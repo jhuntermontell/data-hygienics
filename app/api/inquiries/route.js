@@ -115,7 +115,7 @@ export async function POST(request) {
   const limit = take(clientKey(request))
   if (!limit.allowed) {
     return reply(
-      { error: "rate_limited", message: "This form has been used a lot from your connection in the last few minutes." },
+      { error: "rate_limited", message: "This form has been used a lot from your connection in the last few minutes. Wait a little while, then try again." },
       429,
       { "Retry-After": String(limit.retryAfterSeconds) }
     )
@@ -128,7 +128,7 @@ export async function POST(request) {
     defer: after,
   })
   if (!result.ok) {
-    return reply({ error: "not_delivered", message: "Your message didn't reach Hunter. Your answers are still here." }, 503)
+    return reply({ error: "not_delivered", message: "Your message didn't reach us. Your answers are still here, so you can try again." }, 503)
   }
   return reply({ ok: true })
 }

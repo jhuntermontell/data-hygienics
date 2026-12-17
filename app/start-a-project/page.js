@@ -14,7 +14,8 @@ import { presetFor } from "@/lib/intake/fields"
 import IntakeForm from "./IntakeForm"
 
 // Book a free call (studio plan 3.5 and 5.1): the three-step intake, with the
-// other two ways to reach Hunter beside it and the password rule under it.
+// other two ways to reach us beside it and the password rule under it. The
+// page speaks as "we" (owner decision, Dec 17, 2026).
 // "Book a free call" is the site's one label for this page; the URL stays
 // /start-a-project, because links and `?for=` values point here.
 // Question wording lives in lib/intake/fields.js; the form posts to
@@ -25,9 +26,9 @@ import IntakeForm from "./IntakeForm"
 const PATH = "/start-a-project"
 
 export const metadata = libraryMetadata({
-  title: "Book a free call with Hunter Montell | Data Hygienics",
+  title: "Book a free call | Data Hygienics",
   description:
-    "Tell Hunter Montell what's going on in about two minutes. No technical knowledge needed. He replies by the end of the next business day.",
+    "Tell us what's going on in about two minutes. You don't need to know anything technical. We reply by the end of the next business day.",
   path: PATH,
 })
 
@@ -55,11 +56,11 @@ export default async function StartAProjectPage({ searchParams }) {
             Free call
           </Readout>
           <Statement id="start-title" className="mt-4 max-w-4xl">
-            Tell Hunter what&apos;s going on
+            Tell us what&apos;s going on
           </Statement>
           <p className="mt-6 max-w-2xl text-lg sm:text-[1.1875rem] leading-relaxed text-night-ink-2">
-            It takes about two minutes, and you don&apos;t need any technical knowledge. There are no wrong answers, and
-            Hunter Montell reads every one himself.
+            It takes about two minutes, and you don&apos;t need to know anything technical. If a question stumps you, pick
+            the closest answer and we&apos;ll sort it out on the call.
           </p>
         </NightSection>
 
@@ -100,7 +101,7 @@ export default async function StartAProjectPage({ searchParams }) {
                 </a>
               </li>
             </ul>
-            <p className="mt-6 text-[0.9375rem] leading-relaxed text-[#475569]">{RESPONSE.thirdPerson}</p>
+            <p className="mt-6 text-[0.9375rem] leading-relaxed text-[#475569]">{RESPONSE.we}</p>
             <p className="mt-6 border-t border-[#E2E8F0] pt-5 text-[0.9375rem] leading-relaxed text-[#475569]">
               Something wrong right now?{" "}
               <Link

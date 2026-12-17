@@ -20,7 +20,7 @@ import { HONEYPOT_FIELD, firstName, stepWithError, validateStep } from "@/lib/in
 // On success the form leaves the visitor's name, email and needs in
 // sessionStorage for the thank-you page (which reads them once and removes
 // them) and goes to /start-a-project/thanks. Nothing personal goes in a URL.
-// If the send fails, the answers stay on screen with Hunter's plain email
+// If the send fails, the answers stay on screen with our plain email
 // address and a way to copy them.
 //
 // Analytics (lib/analytics.js), buckets only: intake_started on the
@@ -389,7 +389,7 @@ export default function IntakeForm({ preset }) {
             </>
           ) : (
             <>
-              Send to Hunter
+              Send my answers
               <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
             </>
           )}
@@ -397,7 +397,7 @@ export default function IntakeForm({ preset }) {
       </div>
 
       <p role="status" className="sr-only">
-        {status === "sending" ? "Sending your answers to Hunter." : status === "sent" ? "Sent. Opening the next page." : ""}
+        {status === "sending" ? "Sending your answers." : status === "sent" ? "Sent. Opening the next page." : ""}
       </p>
     </form>
   )
@@ -506,8 +506,8 @@ function TextField({ field, value, error, onChange, multiline = false, type = "t
   )
 }
 
-// Shown only when the send failed: the answers stay on screen, Hunter's
-// plain email address, and the answers as text to paste into an email.
+// Shown only when the send failed: the answers stay on screen, our plain
+// email address, and the answers as text to paste into an email.
 function FailureBox({ boxRef, message, text, copied, onCopy }) {
   const base = useId()
   return (
@@ -519,11 +519,11 @@ function FailureBox({ boxRef, message, text, copied, onCopy }) {
       className="mt-10 border border-[#B91C1C] bg-[#FEF2F2] p-5 sm:p-6 focus:outline-none"
     >
       <p id={`${base}-title`} className="font-display font-semibold text-[1.1875rem] text-[#7F1D1D]">
-        Your message didn&apos;t reach Hunter
+        Your answers didn&apos;t send
       </p>
       <p className="mt-2 text-[0.9375rem] leading-relaxed text-[#334155]">
         {message ? `${message} ` : null}
-        Your answers are still here. Try Send to Hunter again in a minute, or email them to Hunter yourself at:
+        Your answers are still here. Try again in a minute, or copy them into an email to:
       </p>
       <a
         href={`mailto:${CONTACT.email}`}

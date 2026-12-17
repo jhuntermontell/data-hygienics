@@ -10,8 +10,8 @@ import { CAL_ORIGIN, HANDOFF_KEY, NEEDS, bookingFor, needsPhrase } from "@/lib/i
 
 // The thank-you page body (studio plan 3.5 and 5.3). It restates what the
 // visitor chose, offers the Cal.com calendar prefilled with their name and
-// email, and always keeps the plain promise: do nothing and Hunter replies
-// by the end of the next business day.
+// email, and always keeps the plain promise: do nothing and we reply by the
+// end of the next business day.
 //
 // The form leaves { firstName, name, email, needs } in
 // sessionStorage (HANDOFF_KEY). This page reads it once and removes it, so
@@ -182,7 +182,7 @@ export default function Booking({ cal }) {
 
   const first = handoff?.firstName
   const thanks = first ? `Thanks, ${first}.` : "Thanks."
-  const heading = calendarOn ? `${thanks} Pick a time that suits you` : `${thanks} Hunter has your message`
+  const heading = calendarOn ? `${thanks} Pick a time that suits you` : `${thanks} We've got your message`
   const needs = handoff?.needs?.length ? needsPhrase(handoff.needs) : null
   const notSure = handoff?.needs?.includes("not_sure")
 
@@ -191,7 +191,7 @@ export default function Booking({ cal }) {
       <NightSection aria-labelledby="thanks-title" className="pt-28 sm:pt-32 pb-12 sm:pb-16">
         <FoldRule tone="night" draw />
         <Readout tone="night" label className="mt-7">
-          Sent to Hunter Montell
+          Message sent
         </Readout>
         <h1
           id="thanks-title"
@@ -201,17 +201,18 @@ export default function Booking({ cal }) {
         </h1>
         {needs ? (
           <p className="mt-6 max-w-2xl text-lg sm:text-[1.1875rem] leading-relaxed text-night-ink-2">
-            You said you need help with: {needs}.
+            You asked for help with {needs}.
           </p>
         ) : null}
         {notSure ? (
           <p className="mt-3 max-w-2xl text-lg leading-relaxed text-night-ink-2">
-            The free call is for sorting out the problem, not for selling you anything.
+            That&apos;s fine. We&apos;ll use the call to work out what&apos;s going on, and we won&apos;t try to sell you
+            anything.
           </p>
         ) : null}
         {!calendarOn ? (
           <p className="mt-6 max-w-2xl text-lg sm:text-[1.1875rem] leading-relaxed text-white">
-            Hunter will reply {RESPONSE.phrase}.
+            We&apos;ll reply {RESPONSE.phrase}.
           </p>
         ) : null}
       </NightSection>
@@ -220,7 +221,7 @@ export default function Booking({ cal }) {
         {booking ? (
           <div hidden={!calendarOn}>
             <Readout label>
-              {length === "45" ? "45-minute project call" : "20-minute call"} · Free · Nothing to prepare
+              Free {length === "45" ? "45-minute project call" : "20-minute call"} · Nothing to prepare
             </Readout>
             <div
               aria-busy={calState === "loading" || calState === "slow"}
@@ -229,7 +230,7 @@ export default function Booking({ cal }) {
               {calState === "loading" || calState === "slow" ? (
                 <p className="p-6 text-[0.9375rem] text-[#475569]">
                   {calState === "slow"
-                    ? `The calendar is taking a while. You don't need it: Hunter will reply ${RESPONSE.phrase}.`
+                    ? `The calendar is taking a while to load. You don't need it, though. We'll reply ${RESPONSE.phrase} either way.`
                     : "Loading the calendar"}
                 </p>
               ) : null}
@@ -242,11 +243,12 @@ export default function Booking({ cal }) {
         <div className={`max-w-2xl ${calendarOn ? "mt-10" : ""}`}>
           {calendarOn ? (
             <p className="text-[1.0625rem] leading-relaxed text-[#334155]">
-              Rather Hunter call or email you? Do nothing. He&apos;ll reply {RESPONSE.phrase}.
+              Would you rather we call or email? Then skip the calendar. We&apos;ll reply {RESPONSE.phrase}.
             </p>
           ) : (
             <p className="text-[1.0625rem] leading-relaxed text-[#334155]">
-              There&apos;s nothing else to do. Watch for a reply from Hunter, and check your spam folder if it hasn&apos;t arrived by then.
+              There&apos;s nothing else you need to do. Watch for our reply, and check your spam folder if it hasn&apos;t
+              shown up by then.
             </p>
           )}
           <p className="mt-4 text-[0.9375rem] leading-relaxed text-[#475569]">{ACCESS_RULES.passwordLine}</p>

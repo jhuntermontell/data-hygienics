@@ -22,6 +22,11 @@ import { fill, fillDeep, formatUsd } from "@/lib/studio"
 // hero, the situation, the free first step, the work, what you keep, the
 // access rules, price, who does the work, questions, and the call to action.
 //
+// Voice (owner decision, Dec 17, 2026): the copy speaks as "we". Hunter's
+// name stays out of the hero, every heading and the meta title. `who` is the
+// bio beside his photo, in his own first person: it names him once and says
+// the "we" is him.
+//
 // The content object (pure data, import-free):
 //   offer          key in OFFERS (lib/content/studio.js): name, path, price tiers
 //   metaTitle, metaDescription
@@ -296,7 +301,7 @@ export default function TuneUpPage({ content }) {
           </div>
         </DaySection>
 
-        {/* Who does the work */}
+        {/* Who does the work: the first-person bio beside the photo */}
         <DaySection
           field
           aria-labelledby="who-heading"
@@ -348,7 +353,7 @@ export default function TuneUpPage({ content }) {
           </div>
         </DaySection>
 
-        {/* Closing call to action: the three ways to reach Hunter */}
+        {/* Closing call to action: the ways to reach us */}
         <DaySection aria-labelledby="closing-heading" className="py-16 sm:py-24 border-t border-[#E2E8F0]">
           <div className="max-w-2xl">
             <h2 id="closing-heading" className={`mb-3 ${H2}`}>

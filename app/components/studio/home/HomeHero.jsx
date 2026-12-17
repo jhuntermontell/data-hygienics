@@ -4,15 +4,12 @@ import FoldRule from "@/app/components/brand/FoldRule"
 import Readout from "@/app/components/brand/Readout"
 import Statement from "@/app/components/brand/Statement"
 import { NightSection } from "@/app/components/brand/Surface"
-import Portrait from "@/app/components/studio/Portrait"
-import { PERSON } from "@/lib/content/studio"
 import { FOCUS } from "./HomeParts"
 
-// 1. The homepage's first screen and its only h1: who this is, who is behind
-// it and the two ways forward. The portrait sits on the right at desktop
-// width once PERSON.portrait is set; until then the column isn't drawn, so
-// the statement keeps the full width. Phones skip the hero portrait and see
-// it in the "One person" section instead.
+// 1. The homepage's first screen and its only h1: the promise, the problem
+// in the visitor's terms and the two ways forward. The page speaks as "we";
+// Hunter's name and photo wait for the bio section (HomeWho), which says who
+// the "we" is (owner decision, Dec 17, 2026).
 
 // The statement with its accent phrase in the night accent (#5EEAD4, 12.07:1
 // on navy). Falls back to plain text if the accent isn't in the statement.
@@ -29,14 +26,8 @@ function Headline({ statement, accent }) {
 }
 
 export default function HomeHero({ hero }) {
-  const withPortrait = Boolean(PERSON.portrait?.src)
-
   return (
-    <NightSection
-      aria-labelledby="home-title"
-      className="pt-28 sm:pt-36 pb-16 sm:pb-24"
-      innerClassName={withPortrait ? "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-16 lg:items-end" : ""}
-    >
+    <NightSection aria-labelledby="home-title" className="pt-28 sm:pt-36 pb-16 sm:pb-24">
       <div>
         <FoldRule tone="night" draw />
         <Readout tone="night" label className="mt-7">
@@ -65,7 +56,6 @@ export default function HomeHero({ hero }) {
           {hero.readout}
         </Readout>
       </div>
-      <Portrait className="hidden lg:block" sizes="20rem" />
     </NightSection>
   )
 }

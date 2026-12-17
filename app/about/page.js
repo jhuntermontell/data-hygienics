@@ -14,7 +14,8 @@ import { breadcrumbSchema, personSchema } from "@/lib/schema"
 import { ACCESS_RULES, CONTACT, PERSON, RESPONSE, STUDIO } from "@/lib/content/studio"
 import { ABOUT } from "@/lib/content/about"
 
-// About Hunter Montell, in the first person. Copy lives in
+// About Hunter Montell, in the first person: the page where a visitor learns
+// that the site's "we" is one person. Copy lives in
 // lib/content/about.js; the shared facts (the AI paragraph, capacity,
 // response promise, credentials, access rules) come from
 // lib/content/studio.js. Eight sections: who, the story, what he kept seeing,
