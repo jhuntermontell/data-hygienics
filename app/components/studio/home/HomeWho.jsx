@@ -60,10 +60,12 @@ export default function HomeWho({ who }) {
     >
       <div className="max-w-3xl">
         <FoldRule />
-        <Readout label className="mt-7">
-          {who.eyebrow}
-        </Readout>
-        <h2 id="who-heading" className={`mt-3 ${H2}`}>
+        {who.eyebrow ? (
+          <Readout label className="mt-7">
+            {who.eyebrow}
+          </Readout>
+        ) : null}
+        <h2 id="who-heading" className={`${who.eyebrow ? "mt-3" : "mt-7"} ${H2}`}>
           {who.heading}
         </h2>
         <div className="mt-6 space-y-4 text-[#475569] text-lg leading-relaxed">

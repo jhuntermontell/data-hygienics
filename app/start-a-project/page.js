@@ -84,18 +84,14 @@ export default async function StartAProjectPage({ searchParams }) {
             <ul className="mt-5 list-none m-0 p-0 space-y-6">
               {CONTACT.phone ? (
                 <li>
-                  <Readout label className="mb-1.5">
-                    Prefer to talk?
-                  </Readout>
+                  <p className="mb-1 text-[0.9375rem] text-[#475569]">Prefer to talk?</p>
                   <a href={telHref(CONTACT.phone)} className={LINK}>
                     Call or text {CONTACT.phone}
                   </a>
                 </li>
               ) : null}
               <li>
-                <Readout label className="mb-1.5">
-                  Or email
-                </Readout>
+                <p className="mb-1 text-[0.9375rem] text-[#475569]">Or email</p>
                 <a href={`mailto:${CONTACT.email}`} className={LINK}>
                   {CONTACT.email}
                 </a>

@@ -83,10 +83,12 @@ export default function About() {
         >
           <div>
             <FoldRule tone="night" draw />
-            <Readout tone="night" label className="mt-7">
-              {hero.eyebrow}
-            </Readout>
-            <Statement id="about-title" className="mt-4 max-w-5xl">
+            {hero.eyebrow ? (
+              <Readout tone="night" label className="mt-7">
+                {hero.eyebrow}
+              </Readout>
+            ) : null}
+            <Statement id="about-title" className={`${hero.eyebrow ? "mt-4" : "mt-7"} max-w-5xl`}>
               {hero.statement}
             </Statement>
             <p className="mt-7 max-w-2xl text-lg sm:text-[1.1875rem] leading-relaxed text-night-ink-2">{hero.lede}</p>
@@ -137,10 +139,12 @@ export default function About() {
         <NightSection aria-labelledby="ai-heading" className="py-16 sm:py-24">
           <div className="max-w-3xl">
             <FoldRule tone="night" />
-            <Readout tone="night" label className="mt-7">
-              {ai.eyebrow}
-            </Readout>
-            <h2 id="ai-heading" className={`mt-3 ${H2}`}>
+            {ai.eyebrow ? (
+              <Readout tone="night" label className="mt-7">
+                {ai.eyebrow}
+              </Readout>
+            ) : null}
+            <h2 id="ai-heading" className={`${ai.eyebrow ? "mt-3" : "mt-7"} ${H2}`}>
               {ai.heading}
             </h2>
             <p className="mt-6 text-lg sm:text-[1.1875rem] leading-relaxed text-night-ink-2">{STUDIO.ai.long}</p>
@@ -177,8 +181,7 @@ export default function About() {
             </div>
           </div>
           <div className="border border-[#E2E8F0] bg-[#F8FAFC] p-6 sm:p-7">
-            <Readout label>{ACCESS_RULES.eyebrow}</Readout>
-            <h3 className={`mt-2 ${H3}`}>{ACCESS_RULES.heading}</h3>
+            <h3 className={H3}>{ACCESS_RULES.heading}</h3>
             <ul className="mt-5 space-y-3 list-none p-0 m-0">
               {howIWork.accessRules.map((rule) => (
                 <li key={rule} className="flex gap-2.5 text-[0.9375rem] leading-relaxed text-[#475569]">
@@ -187,7 +190,7 @@ export default function About() {
                 </li>
               ))}
             </ul>
-            <Readout className="mt-6">{ACCESS_RULES.readout}</Readout>
+            <p className="mt-6 text-[0.9375rem] leading-relaxed text-[#475569]">{ACCESS_RULES.note}</p>
           </div>
         </DaySection>
 

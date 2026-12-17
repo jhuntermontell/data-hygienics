@@ -190,12 +190,16 @@ export default function Booking({ cal }) {
     <>
       <NightSection aria-labelledby="thanks-title" className="pt-28 sm:pt-32 pb-12 sm:pb-16">
         <FoldRule tone="night" draw />
-        <Readout tone="night" label className="mt-7">
-          Message sent
-        </Readout>
+        {/* Only beside the calendar heading, which doesn't say the message
+            arrived; the other heading ("We've got your message") does. */}
+        {calendarOn ? (
+          <Readout tone="night" label className="mt-7">
+            Message sent
+          </Readout>
+        ) : null}
         <h1
           id="thanks-title"
-          className="mt-4 max-w-4xl font-display font-semibold text-[2.25rem] sm:text-[3.25rem] leading-[1.04] tracking-[-0.03em] text-balance"
+          className={`${calendarOn ? "mt-4" : "mt-7"} max-w-4xl font-display font-semibold text-[2.25rem] sm:text-[3.25rem] leading-[1.04] tracking-[-0.03em] text-balance`}
         >
           {heading}
         </h1>

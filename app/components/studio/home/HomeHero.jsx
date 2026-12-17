@@ -52,9 +52,7 @@ export default function HomeHero({ hero }) {
             {hero.secondary.label}
           </Link>
         </div>
-        <Readout tone="night" className="mt-7">
-          {hero.readout}
-        </Readout>
+        <p className="mt-6 text-[0.9375rem] leading-relaxed text-night-ink-2">{hero.note}</p>
       </div>
     </NightSection>
   )

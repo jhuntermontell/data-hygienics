@@ -22,6 +22,11 @@ import { fillDeep, formatUsd, formatUsdRange } from "@/lib/studio"
 // (tables and ranges) or through a token that fillDeep() swaps in; none is
 // typed. The anchors #keep-the-keys, #websites and #ai-ground-rules are
 // linked from the navbar menu and footer, so never rename them.
+//
+// Design (matching the homepage, Dec 17, 2026): a section heading carries an
+// eyebrow only when the copy gives it one, and the heading takes its space
+// when it doesn't. Prices a reader compares (the Tune-Up tiers, the care
+// plan) are set large in the display face, never only as a small readout.
 
 const PATH = "/services"
 
@@ -37,6 +42,10 @@ export const metadata = libraryMetadata({
 const H2 = "font-display font-semibold text-[1.875rem] sm:text-[2.5rem] leading-[1.08] tracking-[-0.02em] text-balance"
 const H3 = "font-display font-semibold text-[1.3125rem] leading-tight tracking-[-0.01em] text-[#0F172A]"
 const PRICE = "font-display font-semibold text-[1.5rem] tracking-[-0.01em] text-[#0F172A]"
+// The Tune-Up tier prices, as large as the Tune-Up cards on the homepage.
+const TIER_PRICE = "font-display font-semibold text-[1.75rem] sm:text-[2rem] leading-none tracking-[-0.03em] text-[#0F172A]"
+// The "From" line under each section heading.
+const FROM = "font-display font-medium text-[1.375rem] sm:text-[1.625rem] leading-tight tracking-[-0.02em] text-[#0F172A]"
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F83]"
 const BUTTON = `group inline-flex items-center justify-center gap-2 h-12 px-6 text-[15px] font-semibold transition-colors ${FOCUS}`
 const BUTTON_PRIMARY = "bg-[#1D4ED8] text-white hover:bg-[#1E40AF]"
@@ -46,7 +55,7 @@ const TEXT_LINK =
 const TH = "readout-label text-day-readout font-normal pb-3 border-b border-[#E2E8F0]"
 
 // Rank order, matching OFFERS: the Tune-Up (both versions), the care plan,
-// websites, AI Ground Rules.
+// websites, AI Ground Rules. The hero's index numbers them.
 const ORDER = ["tuneUp", "carePlan", "websites", "aiGroundRules"]
 const rankOf = (key) => String(ORDER.indexOf(key) + 1).padStart(2, "0")
 
@@ -66,23 +75,33 @@ function priceRange(range) {
   return range.cadence === "month" ? `${text} ${SERVICES.perMonth}` : text
 }
 
+// "Churches, ministries and small nonprofits" → "For churches, ministries…",
+// as on the homepage's Tune-Up cards.
+function forAudience(audience = "") {
+  return audience ? `For ${audience.charAt(0).toLowerCase()}${audience.slice(1)}` : ""
+}
+
 function bandAmount(rows, band) {
   const row = rows.find((r) => r.band === band)
   if (!row) throw new Error(`/services: no care plan price for the ${band} band`)
   return row.amount
 }
 
-function SectionHead({ sectionKey, section }) {
+// The heading, its starting price in the display face, and the lede. An
+// eyebrow shows only if the copy has one.
+function SectionHead({ section }) {
   return (
     <>
       <FoldRule />
-      <Readout label className="mt-7">
-        {rankOf(sectionKey)} · {section.eyebrow}
-      </Readout>
-      <h2 id={`${section.id}-heading`} className={`mt-3 ${H2}`}>
+      {section.eyebrow ? (
+        <Readout label className="mt-7">
+          {section.eyebrow}
+        </Readout>
+      ) : null}
+      <h2 id={`${section.id}-heading`} className={`${section.eyebrow ? "mt-3" : "mt-7"} ${H2}`}>
         {section.heading}
       </h2>
-      <Readout className="mt-4">{section.from}</Readout>
+      <p className={`mt-4 ${FROM}`}>{section.from}</p>
       <p className="mt-5 max-w-3xl text-[#475569] text-lg leading-relaxed">{section.lede}</p>
     </>
   )
@@ -107,9 +126,9 @@ function CtaRow({ id, cta, className = "" }) {
   const leadId = `${id}-cta`
   return (
     <div className={className}>
-      <Readout id={leadId} label className="mb-3">
+      <p id={leadId} className="mb-4 font-display font-semibold text-[1.125rem] leading-tight text-[#0F172A]">
         {cta.lead}
-      </Readout>
+      </p>
       <div className="flex flex-col sm:flex-row gap-3">
         {cta.links.map((link, i) => (
           <Link
@@ -184,9 +203,7 @@ export default function ServicesPage() {
                     <span className="mt-1 block font-display font-semibold text-[1.1875rem] leading-tight text-white group-hover:text-night-accent transition-colors">
                       {item.heading}
                     </span>
-                    <Readout as="span" tone="night" className="mt-2 block">
-                      {item.from}
-                    </Readout>
+                    <span className="mt-1.5 block font-display font-medium text-[1.0625rem] text-night-ink-2">{item.from}</span>
                   </a>
                 </li>
               ))}
@@ -196,7 +213,7 @@ export default function ServicesPage() {
 
         {/* 1. Tech & Security Tune-Up: the two versions side by side */}
         <DaySection id={tuneUp.id} aria-labelledby={`${tuneUp.id}-heading`} className="scroll-mt-16 py-16 sm:py-24">
-          <SectionHead sectionKey="tuneUp" section={tuneUp} />
+          <SectionHead section={tuneUp} />
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {tuneUp.cards.map((card) => {
               const offer = OFFERS[card.offer]
@@ -207,12 +224,16 @@ export default function ServicesPage() {
                   aria-labelledby={headingId}
                   className="flex flex-col border border-[#E2E8F0] bg-[#F8FAFC] p-6 sm:p-8"
                 >
-                  <Readout label>{offer.audience}</Readout>
-                  <h3 id={headingId} className="mt-3 font-display font-semibold text-[1.5rem] leading-tight tracking-[-0.01em] text-[#0F172A]">
+                  <FoldRule />
+                  <h3
+                    id={headingId}
+                    className="mt-5 font-display font-semibold text-[1.625rem] sm:text-[1.875rem] leading-tight tracking-[-0.02em] text-[#0F172A]"
+                  >
                     {offer.shortName}
                   </h3>
                   <p className="mt-1 font-display font-medium text-[1.0625rem] text-[#0F766E]">{offer.imperative}</p>
-                  <p className="mt-3 text-[0.9375rem] leading-relaxed text-[#475569]">{card.focus}</p>
+                  <p className="mt-3 text-[0.9375rem] leading-relaxed text-[#334155]">{forAudience(offer.audience)}</p>
+                  <p className="mt-1 text-[0.9375rem] leading-relaxed text-[#475569]">{card.focus}</p>
                   <table className="mt-6 w-full border-collapse">
                     <caption className="sr-only">{offer.shortName} price by the number of people with logins</caption>
                     <thead>
@@ -228,16 +249,20 @@ export default function ServicesPage() {
                     <tbody>
                       {offer.tiers.map((tier) => (
                         <tr key={tier.band} className="border-b border-[#E2E8F0]">
-                          <th scope="row" className="py-3.5 text-left font-medium text-[1.0625rem] text-[#0F172A]">
+                          <th scope="row" className="py-4 text-left font-medium text-[1.0625rem] text-[#0F172A]">
                             {tier.label}
                           </th>
-                          <td className={`py-3.5 text-right ${PRICE}`}>{formatUsd(tier.amount)}</td>
+                          <td className={`py-4 text-right ${TIER_PRICE}`}>{formatUsd(tier.amount)}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                   <div className="mt-auto pt-8 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-                    <Link href={offer.intakeHref} aria-describedby={headingId} className={`${BUTTON} ${BUTTON_PRIMARY}`}>
+                    <Link
+                      href={offer.intakeHref}
+                      aria-describedby={headingId}
+                      className={`${BUTTON} ${BUTTON_PRIMARY} shrink-0 whitespace-nowrap`}
+                    >
                       {card.cta}
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                     </Link>
@@ -263,7 +288,7 @@ export default function ServicesPage() {
           aria-labelledby={`${carePlan.id}-heading`}
           className="scroll-mt-16 py-16 sm:py-24 border-y border-[#E2E8F0]"
         >
-          <SectionHead sectionKey="carePlan" section={carePlan} />
+          <SectionHead section={carePlan} />
           <div className="mt-12 grid gap-x-8 gap-y-10 md:grid-cols-3">
             {carePlan.schedule.map((group) => (
               <div key={group.title}>
@@ -279,13 +304,13 @@ export default function ServicesPage() {
                 <caption className="sr-only">Keep the Keys care plan monthly price, by the number of people with logins</caption>
                 <thead>
                   <tr>
-                    <th scope="col" className={`${TH} text-left`}>
+                    <th scope="col" className={`${TH} pr-3 text-left`}>
                       {carePlan.tableBand}
                     </th>
-                    <th scope="col" className={`${TH} text-right`}>
+                    <th scope="col" className={`${TH} pl-3 text-right`}>
                       {carePlan.tableMinistry}
                     </th>
-                    <th scope="col" className={`${TH} text-right`}>
+                    <th scope="col" className={`${TH} pl-3 text-right`}>
                       {carePlan.tableOffice}
                     </th>
                   </tr>
@@ -293,15 +318,15 @@ export default function ServicesPage() {
                 <tbody>
                   {LOGIN_BANDS.map((band) => (
                     <tr key={band.key} className="border-b border-[#E2E8F0]">
-                      <th scope="row" className="py-3.5 pr-3 text-left font-medium text-[1rem] text-[#0F172A]">
+                      <th scope="row" className="py-4 pr-3 text-left font-medium text-[1rem] text-[#0F172A]">
                         {band.label}
                       </th>
                       {[care.ministry, care.office].map((rows, i) => (
-                        <td key={i} className="py-3.5 pl-3 text-right">
-                          <span className="block font-display font-semibold text-[1.25rem] tracking-[-0.01em] text-[#0F172A]">
+                        <td key={i} className="py-4 pl-3 text-right">
+                          <span className="block font-display font-semibold text-[1.375rem] sm:text-[1.5rem] leading-none tracking-[-0.02em] text-[#0F172A]">
                             {formatUsd(bandAmount(rows, band.key))}
                           </span>
-                          <span className="block text-[0.8125rem] text-[#475569]">{SERVICES.perMonth}</span>
+                          <span className="mt-1 block text-[0.8125rem] text-[#475569]">{SERVICES.perMonth}</span>
                         </td>
                       ))}
                     </tr>
@@ -321,11 +346,11 @@ export default function ServicesPage() {
 
         {/* 3. Website rescue and setup, then custom builds after a roadmap */}
         <DaySection id={websites.id} aria-labelledby={`${websites.id}-heading`} className="scroll-mt-16 py-16 sm:py-24">
-          <SectionHead sectionKey="websites" section={websites} />
+          <SectionHead section={websites} />
           <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-16 items-start">
             <div className="border border-[#E2E8F0] bg-[#F8FAFC] p-6 sm:p-8">
-              <Readout label>{websites.rescue.label}</Readout>
-              <h3 className={`mt-3 ${H3}`}>{websites.rescue.name}</h3>
+              {websites.rescue.label ? <Readout label className="mb-3">{websites.rescue.label}</Readout> : null}
+              <h3 className={H3}>{websites.rescue.name}</h3>
               <p className={`mt-2 ${PRICE}`}>{priceRange(site[websites.rescue.price])}</p>
               <CheckList items={websites.rescue.items} className="mt-6" />
             </div>
@@ -371,7 +396,7 @@ export default function ServicesPage() {
           aria-labelledby={`${aiGroundRules.id}-heading`}
           className="scroll-mt-16 py-16 sm:py-24 border-y border-[#E2E8F0]"
         >
-          <SectionHead sectionKey="aiGroundRules" section={aiGroundRules} />
+          <SectionHead section={aiGroundRules} />
           <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16 items-start">
             <CheckList items={aiGroundRules.items} />
             <div className="border border-[#E2E8F0] bg-white p-6 sm:p-7">
@@ -383,9 +408,9 @@ export default function ServicesPage() {
                   </div>
                 ))}
               </dl>
-              <Readout label className="mt-6">
+              <h3 className="mt-7 font-display font-semibold text-[1.125rem] leading-tight text-[#0F172A]">
                 {aiGroundRules.aiLineLabel}
-              </Readout>
+              </h3>
               <p className="mt-2 text-[#334155] leading-relaxed">{STUDIO.ai.short}</p>
             </div>
           </div>
@@ -395,10 +420,12 @@ export default function ServicesPage() {
         {/* What we don't do */}
         <DaySection aria-labelledby="not-for-heading" className="py-16 sm:py-24">
           <FoldRule />
-          <Readout label className="mt-7">
-            {notFor.eyebrow}
-          </Readout>
-          <h2 id="not-for-heading" className={`mt-3 ${H2}`}>
+          {notFor.eyebrow ? (
+            <Readout label className="mt-7">
+              {notFor.eyebrow}
+            </Readout>
+          ) : null}
+          <h2 id="not-for-heading" className={`${notFor.eyebrow ? "mt-3" : "mt-7"} ${H2}`}>
             {notFor.heading}
           </h2>
           <ul className="mt-10 grid md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10 list-none p-0 m-0">
