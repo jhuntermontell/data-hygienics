@@ -2,11 +2,19 @@ import { createClient } from "@supabase/supabase-js"
 import { timingSafeEqual } from "crypto"
 
 // Each industry is one web-searching model call of up to MODEL_TIMEOUT_MS
-// plus URL probes. They run side by side, so the whole refresh takes about
-// as long as the slowest industry.
-export const maxDuration = 300
+// plus URL probes of up to PROBE_TIMEOUT_MS. They run side by side, so the
+// whole refresh takes about as long as the slowest industry. The Hobby plan
+// caps a function at 60 seconds (a higher maxDuration fails the build), so
+// the budget is: 40s model + 4s probes + a few seconds of Supabase writes,
+// well inside 60. An industry whose model call runs past 40s fails this run
+// and keeps its existing items (see refreshIndustry).
+export const maxDuration = 60
 
-const MODEL_TIMEOUT_MS = 60_000
+const MODEL_TIMEOUT_MS = 40_000
+const PROBE_TIMEOUT_MS = 4_000
+// Each web search adds seconds to the model call; three keeps it inside
+// MODEL_TIMEOUT_MS.
+const MAX_SEARCHES = 3
 
 // Industries we refresh on each cron tick: every option of the Cyber Audit
 // intake (app/tools/cyber-audit/components/IntakeModal.jsx), since the
@@ -93,7 +101,7 @@ function isValidHttpsUrl(value) {
 // content is still real content). Everything else — including network
 // timeouts, DNS failures, 404, and 5xx — is treated as unreachable. The
 // timeout keeps a dead host from stalling the entire refresh cycle.
-async function isUrlReachable(url, timeoutMs = 5000) {
+async function isUrlReachable(url, timeoutMs = PROBE_TIMEOUT_MS) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
@@ -182,7 +190,7 @@ async function fetchNewsForIndustry(industry) {
       // web_search lets Claude fetch real articles instead of hallucinating
       // plausible-sounding but fabricated headlines. max_uses is a hard
       // cap on how many searches a single request can make.
-      tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 5 }],
+      tools: [{ type: "web_search_20250305", name: "web_search", max_uses: MAX_SEARCHES }],
       messages: [{ role: "user", content: buildPrompt(industry) }],
     }),
   })
