@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
-import { createClient as createServiceClient } from "@supabase/supabase-js"
+import { getRequestUser } from "@/lib/supabase/request-user"
 import { loadUserAccess } from "@/lib/stripe/user-access"
 
 const ALLOWED_FIELDS = new Set([
@@ -28,31 +27,11 @@ const ALLOWED_FIELDS = new Set([
 export async function POST(request) {
   try {
     // Resolve user from cookie session, falling back to bearer token
-    let userId = null
-    try {
-      const supabase = await createClient()
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-      if (user?.id) userId = user.id
-    } catch {
-      // ignore
-    }
-
-    const service = createServiceClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    )
-
-    if (!userId) {
-      const authHeader = request.headers.get("authorization")
-      if (authHeader) {
-        const token = authHeader.replace("Bearer ", "")
-        const {
-          data: { user },
-        } = await service.auth.getUser(token)
-        if (user?.id) userId = user.id
-      }
+    // (lib/supabase/request-user.js).
+    const { userId, service } = await getRequestUser(request)
+    if (!service) {
+      console.error("IR plan save: Supabase service role is not configured")
+      return NextResponse.json({ error: "Server error" }, { status: 500 })
     }
 
     if (!userId) {

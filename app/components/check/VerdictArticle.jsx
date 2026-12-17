@@ -5,6 +5,7 @@ import AuthorByline from "@/app/components/AuthorByline"
 import CitedText from "@/app/components/CitedText"
 import SourceList from "@/app/components/SourceList"
 import RelatedContent from "@/app/components/RelatedContent"
+import StudioNextStep from "@/app/components/studio/StudioNextStep"
 import { knownCitations } from "@/app/components/libraryHelpers"
 import ShareCard, { PathChipLink } from "./ShareCard"
 import { citationOrder, formatDate, formatMonth } from "@/lib/content"
@@ -200,6 +201,7 @@ export default function VerdictArticle({ entry, url }) {
         </section>
       ) : null}
 
+      <StudioNextStep audience={entry.audience} />
       <FaqSection faqs={entry.faqs} />
       <RelatedContent related={related} />
       <SourceList ids={ids} />

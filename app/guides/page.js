@@ -12,7 +12,7 @@ import { hrefFor } from "@/lib/content"
 
 const TITLE = "Digital Hygiene Guides | Data Hygienics"
 const DESCRIPTION =
-  "Step-by-step security habits for the AI era, in plain English, for households and small businesses. Each step ends with a check so you know it worked."
+  "Security habits for households and small businesses, one step at a time. Each step ends with a check so you know it worked."
 
 export const metadata = libraryMetadata({ title: TITLE, description: DESCRIPTION, path: "/guides" })
 
@@ -42,7 +42,7 @@ export default function GuidesIndexPage() {
               Guides
             </p>
             <h1 className="font-display font-semibold text-[2.5rem] sm:text-[3.25rem] md:text-[3.5rem] text-[#0F172A] leading-[1.04] tracking-[-0.03em] text-balance mb-5">
-              Step-by-step hygiene, in plain English
+              Security habits, one step at a time
             </h1>
             <p className="text-[#475569] text-lg leading-relaxed">
               Small habits that stop the scams and slip-ups AI makes easier. Pick one, set aside the time it says,

@@ -6,7 +6,9 @@ import Portrait from "@/app/components/studio/Portrait"
 import { PERSON } from "@/lib/content/studio"
 import { ArrowLink, DraftNote, H2, SHOW_DRAFTS } from "./HomeParts"
 
-// 5. A named person on the page. The background list and credentials come
+// 5. The bio: the one place on the homepage that names Hunter and shows his
+// photo, in his first person, and says that the site's "we" is him. The
+// background list and credentials come
 // from PERSON and wait for PERSON.factsConfirmed (the owner's line-by-line
 // check); local review with NEXT_PUBLIC_SHOW_DRAFTS=1 shows them early under
 // the draft note. The portrait waits for PERSON.portrait. With neither, the
@@ -58,10 +60,12 @@ export default function HomeWho({ who }) {
     >
       <div className="max-w-3xl">
         <FoldRule />
-        <Readout label className="mt-7">
-          {who.eyebrow}
-        </Readout>
-        <h2 id="who-heading" className={`mt-3 ${H2}`}>
+        {who.eyebrow ? (
+          <Readout label className="mt-7">
+            {who.eyebrow}
+          </Readout>
+        ) : null}
+        <h2 id="who-heading" className={`${who.eyebrow ? "mt-3" : "mt-7"} ${H2}`}>
           {who.heading}
         </h2>
         <div className="mt-6 space-y-4 text-[#475569] text-lg leading-relaxed">

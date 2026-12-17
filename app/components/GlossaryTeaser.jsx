@@ -37,7 +37,7 @@ export default function GlossaryTeaser() {
           </h2>
           <p className="mt-3 text-lg leading-relaxed text-[#475569]">
             We say AI because that&apos;s the word most people use. Some labs now talk about something bigger.
-            Here are both terms in plain English, and where we stand.
+            Here&apos;s what each term means, and where we stand.
           </p>
         </div>
 

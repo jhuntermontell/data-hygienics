@@ -74,7 +74,7 @@ export const SITE_OG_CARD = {
   eyebrow: SITE.kicker,
   title: SITE.tagline.replace(/\.$/, ""),
   // The studio's supporting line (studio plan of Dec 15, 2026, section 1).
-  line: "Hunter finds every account your church, nonprofit or small business runs on, puts each one in your organization's name, and locks it down.",
+  line: "We find every account your nonprofit or small business runs on, put each one back in your name and lock it down.",
   tone: "home",
 }
 

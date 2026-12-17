@@ -4,10 +4,11 @@ import NamedCard from "@/app/components/brand/NamedCard"
 import { DaySection } from "@/app/components/brand/Surface"
 import { ArrowLink, H2 } from "./HomeParts"
 
-// 7. The free tools band. It carries id="start" because /#start is linked
-// from the library hubs, the Path and old shares, and it holds the Clear Path
-// links those visitors came for. scroll-mt-16 lands it below the fixed 64px
-// navbar. The Email Spoofing Check leads, as the tool closest to a Tune-Up.
+// 8. The rest of the free tools. It carries id="start" because /#start is
+// linked from the library hubs, the Path and old shares, and it holds the
+// Clear Path links those visitors came for, so the Clear Path leads.
+// scroll-mt-16 lands it below the fixed 64px navbar. The Email Spoofing
+// Check and Threat Check live higher up, in HomeCheck.
 // While the client work section above renders nothing (app/page.js decides),
 // `workLink` ("See the work") sits beside "All free tools", and `field` is
 // false so this band turns white instead of meeting the Field White "One
@@ -23,10 +24,12 @@ export default function HomeFreeTools({ start, workLink = null, field = true }) 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16 items-start">
         <div>
           <FoldRule />
-          <Readout label className="mt-7">
-            {start.eyebrow}
-          </Readout>
-          <h2 id="start-heading" className={`mt-3 ${H2}`}>
+          {start.eyebrow ? (
+            <Readout label className="mt-7">
+              {start.eyebrow}
+            </Readout>
+          ) : null}
+          <h2 id="start-heading" className={`${start.eyebrow ? "mt-3" : "mt-7"} ${H2}`}>
             {start.heading}
           </h2>
           <p className="mt-5 max-w-2xl text-[#475569] text-lg leading-relaxed">{start.lede}</p>

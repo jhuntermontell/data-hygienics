@@ -1,13 +1,25 @@
 import { createClient } from "@supabase/supabase-js"
 import { timingSafeEqual } from "crypto"
 
-// Industries we refresh on each cron tick.
+// Each industry is one web-searching model call of up to MODEL_TIMEOUT_MS
+// plus URL probes. They run side by side, so the whole refresh takes about
+// as long as the slowest industry.
+export const maxDuration = 300
+
+const MODEL_TIMEOUT_MS = 60_000
+
+// Industries we refresh on each cron tick: every option of the Cyber Audit
+// intake (app/tools/cyber-audit/components/IntakeModal.jsx), since the
+// dashboard reads the feed for the assessment's industry. "Other / General
+// Business" is also where retired tracks read (RETIRED_INDUSTRIES in
+// lib/questions/index.js).
 const INDUSTRIES = [
   "Healthcare",
   "Financial Services",
   "Retail / E-commerce",
   "Government / Defense Contractor",
   "Nonprofit / Church / Parish",
+  "Other / General Business",
 ]
 
 // How many items we try to source for each industry. The Claude call is
@@ -15,7 +27,15 @@ const INDUSTRIES = [
 // still persisted (partial refreshes are better than an empty feed).
 const ITEMS_PER_INDUSTRY = 5
 
-function buildPrompt(industry) {
+// How an industry reads inside the prompt, where it differs from the stored
+// key ("small and mid-sized Other / General Business organizations" reads
+// badly).
+const PROMPT_NAMES = {
+  "Other / General Business": "general small business",
+}
+
+function buildPrompt(stored) {
+  const industry = PROMPT_NAMES[stored] || stored
   return `You are a cybersecurity and AI-threat news analyst for small and mid-sized ${industry} organizations.
 
 Use the web_search tool to find ${ITEMS_PER_INDUSTRY} real, recent (published within the last 30 days) cybersecurity and AI-threat news stories that are directly relevant to ${industry}. AI-threat stories include AI-enabled scams and phishing, deepfake voice or video fraud, and data exposure through AI tools. Prefer stories from reputable sources: KrebsOnSecurity, BleepingComputer, The Record, DarkReading, CISA advisories, HHS OCR, industry trade press, or major newswires (Reuters, AP, WSJ).
@@ -66,11 +86,13 @@ function isValidHttpsUrl(value) {
 
 // Bounded HEAD-request probe to confirm a URL actually resolves. Structural
 // validation catches garbage strings but does not catch hallucinated URLs
-// that happen to be syntactically correct. Accepts 2xx (ok), 405 (server
-// rejected HEAD but the path clearly exists), and 403 (paywalled content
-// is still real content). Everything else — including network timeouts,
-// DNS failures, 404, and 5xx — is treated as unreachable. The timeout
-// keeps a dead host from stalling the entire refresh cycle.
+// that happen to be syntactically correct. Accepts 2xx (ok), 3xx (the
+// publisher answered with a redirect, which is not followed: following one
+// would let a model-supplied URL steer this server to any host), 405
+// (server rejected HEAD but the path clearly exists), and 403 (paywalled
+// content is still real content). Everything else — including network
+// timeouts, DNS failures, 404, and 5xx — is treated as unreachable. The
+// timeout keeps a dead host from stalling the entire refresh cycle.
 async function isUrlReachable(url, timeoutMs = 5000) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
@@ -78,9 +100,10 @@ async function isUrlReachable(url, timeoutMs = 5000) {
     const res = await fetch(url, {
       method: "HEAD",
       signal: controller.signal,
-      redirect: "follow",
+      redirect: "manual",
     })
-    return res.ok || res.status === 405 || res.status === 403
+    const redirected = res.status >= 300 && res.status < 400
+    return res.ok || redirected || res.status === 405 || res.status === 403
   } catch {
     return false
   } finally {
@@ -147,6 +170,7 @@ async function fetchNewsForIndustry(industry) {
 
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
+    signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
     headers: {
       "Content-Type": "application/json",
       "x-api-key": apiKey,
@@ -196,20 +220,16 @@ export async function GET(request) {
     )
   }
 
-  // Prefer the Authorization: Bearer header (what Vercel Cron sends) over
-  // a `?secret=` query param. Query strings show up in server logs and
-  // referrer headers; the header does not. We still accept the legacy
-  // query param so manually triggered runs keep working. Both are
-  // compared against CRON_SECRET with timingSafeEqual via safeCompare.
+  // The secret comes only in the Authorization: Bearer header (what Vercel
+  // Cron sends). A `?secret=` query param is no longer accepted: query
+  // strings show up in server logs and referrer headers. Compared against
+  // CRON_SECRET with timingSafeEqual via safeCompare. To run a refresh by
+  // hand: curl -H "Authorization: Bearer $CRON_SECRET" <site>/api/news/refresh
   const authHeader = request.headers.get("authorization") || ""
   const bearer = authHeader.startsWith("Bearer ")
     ? authHeader.slice("Bearer ".length).trim()
     : ""
-  const { searchParams } = new URL(request.url)
-  const queryParam = searchParams.get("secret") || ""
-  const authorized =
-    (bearer.length > 0 && safeCompare(bearer, expected)) ||
-    (queryParam.length > 0 && safeCompare(queryParam, expected))
+  const authorized = bearer.length > 0 && safeCompare(bearer, expected)
   if (!authorized) {
     return Response.json({ error: "Unauthorized" }, { status: 401 })
   }
@@ -233,67 +253,78 @@ export async function GET(request) {
   const results = {}
   const errors = {}
 
-  for (const industry of INDUSTRIES) {
-    try {
-      const rows = await fetchNewsForIndustry(industry)
+  // One industry's refresh: fetch, insert the fresh rows, then purge the
+  // old ones. Returns the number of rows inserted; throws on failure.
+  async function refreshIndustry(industry) {
+    const rows = await fetchNewsForIndustry(industry)
 
-      if (rows.length === 0) {
-        // Do NOT delete the existing cache in this case. If Claude came
-        // back with zero valid rows — search failed, model hallucinated
-        // broken URLs, parse failed — we'd rather users see stale items
-        // than nothing at all.
-        throw new Error("No valid news items returned from model")
-      }
-
-      // Insert new items before deleting old ones. This is NOT atomic.
-      // Supabase has no transactions over the REST client, so:
-      //   - Concurrent refreshes can interleave and produce duplicates.
-      //   - If the delete step fails, old + new rows coexist until the
-      //     next successful refresh (the dashboard sorts by created_at
-      //     desc and limits the render, so this is tolerable).
-      //   - Between insert and delete, a reader sees old + new together.
-      // What this ordering DOES guarantee is the one thing that matters
-      // for production: if Anthropic returns junk and the insert fails,
-      // the cache is not wiped. The prior "delete then insert" ordering
-      // emptied the feed every time the model misbehaved. If true atomic
-      // replace is ever required, wrap this in a Postgres RPC/transaction.
-      //
-      // Steps:
-      //   1. snapshot the ids of existing rows for this industry
-      //   2. insert the fresh rows
-      //   3. delete the snapshotted old rows by id
-      const { data: existing, error: snapshotError } = await supabase
-        .from("news_cache")
-        .select("id")
-        .eq("industry", industry)
-      if (snapshotError) throw snapshotError
-
-      const { error: insertError } = await supabase
-        .from("news_cache")
-        .insert(rows)
-      if (insertError) throw insertError
-
-      if (existing && existing.length > 0) {
-        const oldIds = existing.map((r) => r.id)
-        const { error: deleteError } = await supabase
-          .from("news_cache")
-          .delete()
-          .in("id", oldIds)
-        if (deleteError) {
-          // Not fatal: the fresh rows are already live. Log and continue
-          // so the rest of the industries still refresh.
-          console.error(
-            `news refresh: failed to purge old ${industry} rows`,
-            deleteError
-          )
-        }
-      }
-
-      results[industry] = rows.length
-    } catch (err) {
-      errors[industry] = err.message
+    if (rows.length === 0) {
+      // Do NOT delete the existing cache in this case. If Claude came
+      // back with zero valid rows — search failed, model hallucinated
+      // broken URLs, parse failed — we'd rather users see stale items
+      // than nothing at all.
+      throw new Error("No valid news items returned from model")
     }
+
+    // Insert new items before deleting old ones. This is NOT atomic.
+    // Supabase has no transactions over the REST client, so:
+    //   - Concurrent refreshes can interleave and produce duplicates.
+    //   - If the delete step fails, old + new rows coexist until the
+    //     next successful refresh (the dashboard sorts by cached_at
+    //     desc and limits the render, so this is tolerable).
+    //   - Between insert and delete, a reader sees old + new together.
+    // What this ordering DOES guarantee is the one thing that matters
+    // for production: if Anthropic returns junk and the insert fails,
+    // the cache is not wiped. The prior "delete then insert" ordering
+    // emptied the feed every time the model misbehaved. If true atomic
+    // replace is ever required, wrap this in a Postgres RPC/transaction.
+    //
+    // Steps:
+    //   1. snapshot the ids of existing rows for this industry
+    //   2. insert the fresh rows
+    //   3. delete the snapshotted old rows by id
+    const { data: existing, error: snapshotError } = await supabase
+      .from("news_cache")
+      .select("id")
+      .eq("industry", industry)
+    if (snapshotError) throw snapshotError
+
+    const { error: insertError } = await supabase
+      .from("news_cache")
+      .insert(rows)
+    if (insertError) throw insertError
+
+    if (existing && existing.length > 0) {
+      const oldIds = existing.map((r) => r.id)
+      const { error: deleteError } = await supabase
+        .from("news_cache")
+        .delete()
+        .in("id", oldIds)
+      if (deleteError) {
+        // Not fatal: the fresh rows are already live. Log and continue
+        // so the rest of the industries still refresh.
+        console.error(
+          `news refresh: failed to purge old ${industry} rows`,
+          deleteError
+        )
+      }
+    }
+
+    return rows.length
   }
+
+  // Industries run side by side; one failing never stops the others.
+  const settled = await Promise.allSettled(INDUSTRIES.map(refreshIndustry))
+  settled.forEach((outcome, i) => {
+    const industry = INDUSTRIES[i]
+    if (outcome.status === "fulfilled") {
+      results[industry] = outcome.value
+    } else {
+      const err = outcome.reason
+      errors[industry] =
+        err?.name === "TimeoutError" ? "Model call timed out" : err?.message || String(err)
+    }
+  })
 
   // If every industry failed, return 500 so Vercel Cron surfaces the
   // failure in its alerting instead of quietly marking the job green.

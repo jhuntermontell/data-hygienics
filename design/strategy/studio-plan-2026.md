@@ -24,7 +24,7 @@ The headline promise is **Know who holds your keys**. "Keys" is the thread throu
 | On site in Broward, Miami-Dade and Palm Beach; the same work by video call elsewhere in the US | A brochure site at template prices, hourly work, "unlimited" support, live incident response |
 | People who used a free tool on the site and want the fix made for them | Households as paying clients. The household tools stay free |
 
-How the studio talks about AI: "AI drafts the paperwork. Hunter makes the changes and signs his name to them." AI never signs in to a client's accounts and never decides what gets changed.
+How the studio talks about AI: "AI drafts the paperwork. We make every change ourselves and put our name on it." AI never signs in to a client's accounts and never decides what gets changed.
 
 ## 3. Offers and public prices
 
@@ -145,7 +145,8 @@ Enforced everywhere, including code comments.
 - Headings, labels and buttons never end with a period.
 - No statistic without a named, dated source. The studio pages carry no sources, so they carry no statistics.
 - "IT provider" or "outside IT company", never "MSP".
-- "Hunter Montell" in full on first mention per page, "Hunter" after. Offer pages and the homepage are third person; the About page and every email are first person. The site is "Hunter Montell's studio"; the library and tools are "free tools and guides Hunter built and maintains".
+- Public pages speak as "we". The homepage bio, the About page and the bio beside his photo say, in Hunter's first person, that the "we" is one person. His name stays out of heroes, H1s, H2s and page titles. Every email is first person. Never invent a team (decision of Dec 17, 2026).
+- Write like a person: contractions, mixed sentence length, concrete examples, no contrast formulas ("not just X"), no colon reveals and no slogan readouts.
 - The response promise is always "by the end of the next business day".
 - Say what AI does, what it never does, and who signs. Never "AI-powered", "human in the loop", "leveraging AI", "supercharged", "10x" or "the future of", and never claim that AI makes the work safer.
 - Apps are "first apps in progress". Never "apps we've shipped", and no App Store badge.
@@ -157,3 +158,4 @@ Enforced everywhere, including code comments.
 | Decision | Status |
 | --- | --- |
 | Data Hygienics becomes Hunter Montell's studio for US small businesses and nonprofits, including churches and ministries. The name, domain and logo stay. Launch offers: the Tech & Security Tune-Up (Ministry and Office), the Keep the Keys care plan, website rescue and setup, and AI Ground Rules. The founder's full name, photo and story return to the site, reversing the Nov 24 removal and the "Hunter only" rule. The free tools and library stay live. Verified is paused, and with it the insurance layer, vendor facts and legal track the November business plan was bringing back. Existing members keep what they bought; membership is no longer promoted. `studio-plan-2026.md` governs from this date. The Ministry Tune-Up test widens to the whole studio; the review stays Mar 15, 2027 | Decided Dec 15, 2026 |
+| The site speaks as "we" and reads like a person wrote it. Hunter's name leaves the homepage hero; the homepage bio ("The \"we\" is one person") and the About page say the "we" is him. This replaces the third-person naming rules from the Dec 2026 marketing review. Emails stay first person. No invented team. Churches stay named on the Ministry Tune-Up and where they do a job; elsewhere the audience is "nonprofits and small businesses" | Decided Dec 17, 2026 |

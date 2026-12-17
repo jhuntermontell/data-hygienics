@@ -11,7 +11,7 @@
 // lib/content/tune-up.js, so change them together.
 
 export const CONTACT_TOPICS = {
-  "tune-up": { label: "Ministry Tech & Security Tune-Up", field: "Ministry Tune-Up", hint: "Tell Hunter your ministry's name and a few times that suit a free 20-minute call." },
+  "tune-up": { label: "Ministry Tech & Security Tune-Up", field: "Ministry Tune-Up", hint: "Tell us your ministry's name and a few times that would work for a free 20-minute call." },
 }
 
 // The topic for a raw search param value, or null. A repeated param arrives as

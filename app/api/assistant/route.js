@@ -29,9 +29,9 @@
 import Anthropic from "@anthropic-ai/sdk"
 import { NextResponse } from "next/server"
 import { resolveMember } from "@/lib/assistant/auth"
-import { readUsage, recordUsage, BREAK_MESSAGE } from "@/lib/assistant/usage"
+import { checkCaps, recordUsage, BREAK_MESSAGE } from "@/lib/assistant/usage"
 import { prepare, requestParams, sumUsage, billedInput, citedSources } from "@/lib/assistant/pipeline"
-import { DAILY_MESSAGE_CAP, MAX_CONTEXT_CHARS, MAX_QUESTION_CHARS, MONTHLY_TOKEN_CAP } from "@/lib/assistant/limits"
+import { MAX_CONTEXT_CHARS, MAX_QUESTION_CHARS, MONTHLY_TOKEN_CAP } from "@/lib/assistant/limits"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -97,28 +97,9 @@ export async function POST(request) {
       }
     }
 
-    const before = await readUsage(service, userId)
-    if (before.error) {
-      console.error("Assistant usage lookup failed:", JSON.stringify(before.error))
-      return NextResponse.json({ error: BREAK_MESSAGE }, { status: 503 })
-    }
-    if (before.messagesToday >= DAILY_MESSAGE_CAP) {
-      return NextResponse.json(
-        { error: `You've asked ${DAILY_MESSAGE_CAP} questions today, the daily limit. It resets at midnight UTC.` },
-        { status: 429 }
-      )
-    }
-    if (before.monthUsed >= MONTHLY_TOKEN_CAP) {
-      return NextResponse.json(
-        { error: "You've used this month's assistant allowance. It resets on the 1st (UTC)." },
-        { status: 429 }
-      )
-    }
-
-    if (!process.env.ANTHROPIC_API_KEY) {
-      console.error("Assistant: ANTHROPIC_API_KEY is not set")
-      return NextResponse.json({ error: BREAK_MESSAGE }, { status: 503 })
-    }
+    const caps = await checkCaps(service, userId, { label: "Assistant" })
+    if (caps.error) return NextResponse.json({ error: caps.error }, { status: caps.status })
+    const before = caps.usage
 
     const { messages: modelMessages, sources } = prepare({ history: messages.slice(0, -1), question, context })
     const params = requestParams(modelMessages)

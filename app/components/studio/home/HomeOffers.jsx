@@ -1,12 +1,22 @@
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
+import FoldRule from "@/app/components/brand/FoldRule"
 import NamedCard from "@/app/components/brand/NamedCard"
 import { DaySection } from "@/app/components/brand/Surface"
 import { OFFERS } from "@/lib/content/studio"
 import { ArrowLink, H2 } from "./HomeParts"
 
-// 3. The two Tune-Ups as large cards under a line that says what a Tune-Up
+// 4. The two Tune-Ups as large cards under a line that says what a Tune-Up
 // is, then the other offers as a row of smaller ones. Names, imperatives,
 // audiences and links come from OFFERS (lib/content/studio.js); the price
-// lines arrive already filled.
+// lines arrive already filled. Each Tune-Up card is one link: who it's for
+// in plain text, then the starting price set large, since that is what a
+// reader compares. The other offers state their price as a sentence.
+
+// "Churches, ministries and small nonprofits" → "For churches, ministries…"
+function forAudience(audience = "") {
+  return audience ? `For ${audience.charAt(0).toLowerCase()}${audience.slice(1)}` : ""
+}
 
 function offerFor(key) {
   const offer = OFFERS[key]
@@ -25,14 +35,25 @@ export default function HomeOffers({ offers }) {
         {offers.doors.map((door) => {
           const offer = offerFor(door.offer)
           return (
-            <li key={door.offer} className="border border-[#E2E8F0] bg-[#F8FAFC] p-6 sm:p-8">
-              <NamedCard
-                tone="day"
-                name={offer.shortName}
-                imperative={offer.imperative}
+            <li key={door.offer} className="border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#0F172A] motion-safe:transition-colors">
+              <Link
                 href={offer.path}
-                readout={`${door.price} · ${offer.audience}`}
-              />
+                className="group flex h-full flex-col p-6 sm:p-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+              >
+                <FoldRule />
+                <h3 className="mt-5 font-display font-semibold text-[1.625rem] sm:text-[1.875rem] leading-tight tracking-[-0.02em] text-[#0F172A]">
+                  {offer.shortName}
+                </h3>
+                <p className="mt-1 font-display font-medium text-[1.0625rem] text-[#0F766E]">{offer.imperative}</p>
+                <p className="mt-3 text-[0.9375rem] leading-relaxed text-[#475569]">{forAudience(offer.audience)}</p>
+                <p className="mt-auto pt-8 font-display font-semibold text-[2rem] sm:text-[2.25rem] leading-none tracking-[-0.03em] text-[#0F172A]">
+                  {door.price}
+                </p>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#1D4ED8] underline underline-offset-4 decoration-[#BFDBFE] group-hover:decoration-[#1D4ED8]">
+                  {offers.doorAction}
+                  <ArrowRight className="w-4 h-4 motion-safe:transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </span>
+              </Link>
             </li>
           )
         })}
@@ -52,8 +73,9 @@ export default function HomeOffers({ offers }) {
                 name={offer.name}
                 imperative={offer.imperative}
                 href={offer.path}
-                readout={item.price}
-              />
+              >
+                {item.price}
+              </NamedCard>
             </li>
           )
         })}

@@ -21,6 +21,7 @@ import AudienceBadge from "./AudienceBadge"
 import CitedText from "./CitedText"
 import SourceList from "./SourceList"
 import RelatedContent from "./RelatedContent"
+import StudioNextStep from "@/app/components/studio/StudioNextStep"
 import { SeverityChip, AiRoleChip } from "./ThreatMeta"
 import { knownCitations, sameAudience } from "./libraryHelpers"
 import { citationOrder, htmlWithCitations, controlHref } from "@/lib/content"
@@ -46,6 +47,7 @@ export default function ThreatArticle({ entry }) {
       ) : (
         <Threat entry={entry} number={number} />
       )}
+      <StudioNextStep audience={entry.audience} />
       <FaqSection faqs={entry.faqs} />
       <RelatedContent related={related} />
       <SourceList ids={ids} />

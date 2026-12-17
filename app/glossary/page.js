@@ -131,8 +131,8 @@ export default function GlossaryPage() {
               AI and security terms, decoded
             </h1>
             <p className="text-[#475569] text-lg leading-relaxed">
-              The words you keep running into, in plain English: what each one means, and why it matters to your
-              home or your business.
+              The words you keep running into, what each one means, and why it matters to your home or your
+              business.
             </p>
           </header>
 
