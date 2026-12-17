@@ -1,6 +1,6 @@
 import { NextResponse, after } from "next/server"
 import { createClient } from "@supabase/supabase-js"
-import { createRateLimiter } from "@/lib/email-check/rate-limit"
+import { createRateLimiter, clientKey } from "@/lib/rate-limit"
 import { botReason, validateInquiry } from "@/lib/intake/validate"
 import { deliverInquiry, emailConfig } from "@/lib/intake/email"
 
@@ -33,7 +33,7 @@ import { deliverInquiry, emailConfig } from "@/lib/intake/email"
 // Order of work, on purpose (a lost inquiry is the worst failure here):
 //   1. Read and validate (lib/intake/validate.js). A filled honeypot or an
 //      impossibly fast form gets { ok: true }, and nothing is stored or sent.
-//   2. Rate-limit, in the email-check route's style.
+//   2. Rate-limit by IP address (lib/rate-limit.js).
 //   3. deliverInquiry() in lib/intake/email.js: email Hunter first, then
 //      insert the row with the service-role client whatever the email did,
 //      then (after the response) the auto-reply. It succeeds if either the
@@ -54,12 +54,6 @@ const NO_STORE = { "Cache-Control": "no-store" }
 // About five inquiries per ten minutes per IP address, in one server
 // instance's memory: a brake on scripted use, not an exact quota.
 const take = createRateLimiter({ limit: 5, windowMs: 10 * 60 * 1000 })
-
-function clientKey(request) {
-  const forwarded = request.headers.get("x-forwarded-for")
-  if (forwarded) return forwarded.split(",")[0].trim()
-  return request.headers.get("x-real-ip") || "unknown"
-}
 
 function reply(body, status = 200, headers = {}) {
   return NextResponse.json(body, { status, headers: { ...NO_STORE, ...headers } })

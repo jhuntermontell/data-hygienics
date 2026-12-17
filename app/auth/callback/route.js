@@ -13,6 +13,8 @@ export async function GET(request) {
     if (!error) {
       return NextResponse.redirect(`${origin}${next}`)
     }
+    // The error code only: never the code, a token or an email address.
+    console.warn("Auth callback: code exchange failed:", error.code || error.status || "unknown")
   }
 
   // A Clear Path link that fails goes back to the Path's own sign-in page.
