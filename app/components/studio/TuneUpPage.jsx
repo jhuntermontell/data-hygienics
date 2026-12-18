@@ -4,6 +4,7 @@ import Navbar from "@/app/components/Navbar"
 import Footer from "@/app/components/Footer"
 import SchemaScript from "@/app/components/SchemaScript"
 import FoldRule from "@/app/components/brand/FoldRule"
+import Illustration from "@/app/components/brand/Illustration"
 import Readout from "@/app/components/brand/Readout"
 import Statement from "@/app/components/brand/Statement"
 import NamedCard from "@/app/components/brand/NamedCard"
@@ -11,6 +12,7 @@ import { NightSection, DaySection } from "@/app/components/brand/Surface"
 import { libraryMetadata } from "@/app/components/libraryHelpers"
 import ContactPaths from "@/app/components/studio/ContactPaths"
 import Portrait from "@/app/components/studio/Portrait"
+import { HERO_GRID } from "@/app/components/studio/home/HomeParts"
 import { breadcrumbSchema } from "@/lib/schema"
 import { OFFERS } from "@/lib/content/studio"
 import { fill, fillDeep, formatUsd } from "@/lib/studio"
@@ -30,11 +32,11 @@ import { fill, fillDeep, formatUsd } from "@/lib/studio"
 // The content object (pure data, import-free):
 //   offer          key in OFFERS (lib/content/studio.js): name, path, price tiers
 //   metaTitle, metaDescription
-//   hero           { eyebrow?, statement, lede, primary, secondary, readout }
+//   hero           { eyebrow?, statement, lede, primary, secondary, readout, illustration? }
 //   situation      { eyebrow?, heading, items[], after }
 //   freeStep       { eyebrow?, heading, body, after, card: { name, imperative, readout, href } }
 //   work           { eyebrow?, heading, lede, steps: [{ name, imperative, body }], limits }
-//   deliverables   { eyebrow?, heading, items: [{ title, body }] }
+//   deliverables   { eyebrow?, heading, illustration?, items: [{ title, body }] }
 //   rules          { eyebrow?, heading, items[], note }
 //   price          { eyebrow?, heading, notes[], body[], founding?, needs: { title, items[] }, excluded: { title, body } }
 //   who            { eyebrow?, heading, body[], link?, readout }
@@ -53,7 +55,9 @@ import { fill, fillDeep, formatUsd } from "@/lib/studio"
 // Keep the title to 60 characters and the description to 155 once filled.
 // The price table comes from the offer's tiers, never from copy. The closing
 // readout adds the capacity line (STUDIO.capacity) beside the response
-// promise.
+// promise. An `illustration` is a key in lib/content/illustrations.js: the
+// hero's shows at xl and up (as on the homepage), the deliverables' sits
+// between the heading and the list.
 
 const H2 = "font-display font-semibold text-[1.875rem] sm:text-[2.5rem] leading-[1.08] tracking-[-0.02em] text-balance"
 // The prices a reader compares, set large in the display face (as the
@@ -115,32 +119,39 @@ export default function TuneUpPage({ content }) {
       <Navbar surface="night" />
       <main className="bg-white text-[#0F172A]">
         {/* Hero */}
-        <NightSection aria-labelledby="tune-up-title" className="pt-28 sm:pt-36 pb-16 sm:pb-24">
-          <FoldRule tone="night" draw />
-          <Eyebrow tone="night" text={hero.eyebrow} className="mt-7" />
-          <Statement id="tune-up-title" className={`${hero.eyebrow ? "mt-4" : "mt-7"} max-w-5xl`}>
-            {hero.statement}
-          </Statement>
-          <p className="mt-7 max-w-2xl text-lg sm:text-[1.1875rem] leading-relaxed text-night-ink-2">{hero.lede}</p>
-          <div className="mt-9 flex flex-col sm:flex-row gap-3">
-            <Link
-              href={hero.primary.href}
-              className={`group inline-flex items-center justify-center gap-2 h-12 px-6 bg-white text-[#0F172A] text-[15px] font-semibold hover:bg-[#F1F5F9] transition-colors ${FOCUS}`}
-            >
-              {hero.primary.label}
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-            </Link>
-            <Link
-              href={hero.secondary.href}
-              className={`inline-flex items-center justify-center gap-2 h-12 px-6 border border-night-line-2 text-white text-[15px] font-semibold hover:border-white transition-colors ${FOCUS}`}
-            >
-              <Mail className="w-4 h-4" aria-hidden="true" />
-              {hero.secondary.label}
-            </Link>
+        <NightSection aria-labelledby="tune-up-title" className="pt-28 sm:pt-36 pb-16 sm:pb-24" innerClassName={HERO_GRID}>
+          <div>
+            <FoldRule tone="night" draw />
+            <Eyebrow tone="night" text={hero.eyebrow} className="mt-7" />
+            <Statement id="tune-up-title" className={`${hero.eyebrow ? "mt-4" : "mt-7"} max-w-5xl`}>
+              {hero.statement}
+            </Statement>
+            <p className="mt-7 max-w-2xl text-lg sm:text-[1.1875rem] leading-relaxed text-night-ink-2">{hero.lede}</p>
+            <div className="mt-9 flex flex-col sm:flex-row gap-3">
+              <Link
+                href={hero.primary.href}
+                className={`group inline-flex items-center justify-center gap-2 h-12 px-6 bg-white text-[#0F172A] text-[15px] font-semibold hover:bg-[#F1F5F9] transition-colors ${FOCUS}`}
+              >
+                {hero.primary.label}
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+              </Link>
+              <Link
+                href={hero.secondary.href}
+                className={`inline-flex items-center justify-center gap-2 h-12 px-6 border border-night-line-2 text-white text-[15px] font-semibold hover:border-white transition-colors ${FOCUS}`}
+              >
+                <Mail className="w-4 h-4" aria-hidden="true" />
+                {hero.secondary.label}
+              </Link>
+            </div>
+            <Readout tone="night" className="mt-7">
+              {hero.readout}
+            </Readout>
           </div>
-          <Readout tone="night" className="mt-7">
-            {hero.readout}
-          </Readout>
+          {hero.illustration ? (
+            <div className="hidden xl:block">
+              <Illustration name={hero.illustration} sizes="24rem" />
+            </div>
+          ) : null}
         </NightSection>
 
         {/* The situation */}
@@ -220,6 +231,11 @@ export default function TuneUpPage({ content }) {
           <h2 id="deliverables-heading" className={`${headingGap(deliverables.eyebrow, "")} ${H2}`}>
             {deliverables.heading}
           </h2>
+          {deliverables.illustration ? (
+            <div className="mt-10 max-w-4xl">
+              <Illustration name={deliverables.illustration} sizes="(min-width: 1024px) 56rem, 100vw" />
+            </div>
+          ) : null}
           <div className={`mt-12 grid gap-x-6 gap-y-10 ${DELIVERABLE_GRID[deliverables.items.length] || DELIVERABLE_GRID[4]}`}>
             {deliverables.items.map((item) => (
               <div key={item.title}>
