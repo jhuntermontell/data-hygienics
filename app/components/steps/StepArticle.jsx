@@ -1,5 +1,6 @@
 import Link from "next/link"
 import FoldRule from "@/app/components/brand/FoldRule"
+import StudioNextStep from "@/app/components/studio/StudioNextStep"
 import { ArrowRight, ChevronRight, Clock, CornerDownRight, MessageSquareQuote, ShieldCheck, Users } from "lucide-react"
 import { HORIZONS, HORIZON_STYLES } from "@/lib/horizons"
 import {
@@ -265,12 +266,13 @@ export default function StepArticle({ step, audience }) {
         </p>
         <Link
           href={start.href}
-          className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] ${accent.button}`}
+          className={`inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] ${accent.button}`}
         >
           {start.label ? `Start your path with “${start.label}”` : "Start your path"}
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
       </aside>
+      <StudioNextStep audience={[audience]} />
     </article>
   )
 }

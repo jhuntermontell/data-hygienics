@@ -9,7 +9,7 @@
 import { normalizeDomain, normalizeSelector } from "../lib/email-check/domain.js"
 import { readSpf, readDmarc, parseDkim, joinTxt } from "../lib/email-check/parse.js"
 import { explain, formatCheckedAt } from "../lib/email-check/explain.js"
-import { createRateLimiter } from "../lib/email-check/rate-limit.js"
+import { createRateLimiter } from "../lib/rate-limit.js"
 
 let failures = 0
 let passes = 0

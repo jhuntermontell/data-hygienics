@@ -17,7 +17,7 @@ import { LINKS } from "@/lib/email-check/explain"
 const PATH = "/email-check"
 const TITLE = "Email Spoofing Check: SPF, DKIM and DMARC | Data Hygienics"
 const DESCRIPTION =
-  "Free, no login. Type your email domain and read, in plain English, what your SPF, DKIM and DMARC records tell mail servers about email sent in your name."
+  "Free, no login. Type your email domain and see what your SPF, DKIM and DMARC records tell other mail servers about email sent in your name."
 
 export const metadata = libraryMetadata({ title: TITLE, description: DESCRIPTION, path: PATH })
 
@@ -83,7 +83,7 @@ export default function EmailCheckPage() {
             </p>
             <p className="mt-2 text-[#475569] text-base sm:text-lg leading-relaxed">
               Your domain publishes records that tell other mail servers what to do with mail that claims to be from you.
-              Type your domain and we&apos;ll read them to you in plain English, with what to do next.
+              Type your domain and we&apos;ll tell you what they say, and what to do next.
             </p>
           </header>
 

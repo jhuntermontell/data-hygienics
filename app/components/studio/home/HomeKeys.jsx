@@ -1,6 +1,5 @@
 import { Check } from "lucide-react"
 import FoldRule from "@/app/components/brand/FoldRule"
-import Readout from "@/app/components/brand/Readout"
 import { NightSection } from "@/app/components/brand/Surface"
 import { ACCESS_RULES, STUDIO } from "@/lib/content/studio"
 import { H2 } from "./HomeParts"
@@ -12,10 +11,7 @@ export default function HomeKeys() {
   return (
     <NightSection aria-labelledby="keys-heading" className="py-16 sm:py-24">
       <FoldRule tone="night" />
-      <Readout tone="night" label className="mt-7">
-        {ACCESS_RULES.eyebrow}
-      </Readout>
-      <h2 id="keys-heading" className={`mt-3 ${H2}`}>
+      <h2 id="keys-heading" className={`mt-7 ${H2}`}>
         {ACCESS_RULES.heading}
       </h2>
       <ul className="mt-10 grid md:grid-cols-2 gap-x-10 gap-y-5 list-none p-0 m-0 max-w-5xl">
@@ -32,9 +28,7 @@ export default function HomeKeys() {
           {STUDIO.ai.short}
         </p>
       </div>
-      <Readout tone="night" className="mt-10">
-        {ACCESS_RULES.readout}
-      </Readout>
+      <p className="mt-10 text-[0.9375rem] leading-relaxed text-night-ink-2">{ACCESS_RULES.note}</p>
     </NightSection>
   )
 }

@@ -4,6 +4,7 @@ import Navbar from "@/app/components/Navbar"
 import Footer from "@/app/components/Footer"
 import SchemaScript from "@/app/components/SchemaScript"
 import FoldRule from "@/app/components/brand/FoldRule"
+import Illustration from "@/app/components/brand/Illustration"
 import Readout from "@/app/components/brand/Readout"
 import Statement from "@/app/components/brand/Statement"
 import NamedCard from "@/app/components/brand/NamedCard"
@@ -11,6 +12,7 @@ import { NightSection, DaySection } from "@/app/components/brand/Surface"
 import { libraryMetadata } from "@/app/components/libraryHelpers"
 import ContactPaths from "@/app/components/studio/ContactPaths"
 import Portrait from "@/app/components/studio/Portrait"
+import { HERO_GRID } from "@/app/components/studio/home/HomeParts"
 import { breadcrumbSchema } from "@/lib/schema"
 import { OFFERS } from "@/lib/content/studio"
 import { fill, fillDeep, formatUsd } from "@/lib/studio"
@@ -23,36 +25,53 @@ import { fill, fillDeep, formatUsd } from "@/lib/studio"
 // keep, the access rules, price, who does the work, questions, and the call
 // to action.
 //
+// Voice (owner decision, Dec 17, 2026): the copy speaks as "we". Hunter's
+// name stays out of the hero, every heading and the meta title. `who` is the
+// bio beside his photo, in his own first person: it names him once and says
+// the "we" is him.
+//
 // The content object (pure data, import-free):
 //   offer          key in OFFERS (lib/content/studio.js): name, path, price tiers
 //   metaTitle, metaDescription
-//   hero           { eyebrow, statement, lede, primary, secondary, readout }
-//   situation      { eyebrow, heading, items[], after }
-//   freeStep       { eyebrow, heading, body, after, card: { name, imperative, readout, href } }
-//   work           { eyebrow, heading, lede, steps: [{ name, imperative, body }], limits }
-//   scope?         { eyebrow, heading, lede, found: { title, body }, inScope: { title, items[] },
+//   hero           { eyebrow?, statement, lede, primary, secondary, readout, illustration? }
+//   situation      { eyebrow?, heading, items[], after }
+//   freeStep       { eyebrow?, heading, body, after, card: { name, imperative, readout, href } }
+//   work           { eyebrow?, heading, lede, steps: [{ name, imperative, body }], limits }
+//   scope?         { eyebrow?, heading, lede, found: { title, body }, inScope: { title, items[] },
 //                    outOfScope: { title, items[] }, notes: [{ title, body }] }
 //                  How accounts are found and where the work stops (strategy
 //                  decision of Dec 16, 2026), so no page promises "every account".
-//   deliverables   { eyebrow, heading, items: [{ title, body }], sample?: { label, href, note } }
+//   deliverables   { eyebrow?, heading, illustration?, items: [{ title, body }], sample?: { label, href, note } }
 //                  `sample` links a one-page PDF of a fictional organization's
 //                  account map (public/samples/), so a visitor can see the
 //                  deliverable before booking.
-//   rules          { eyebrow, heading, items[], readout }
-//   price          { eyebrow, heading, notes[], body[], founding?, needs: { title, items[] }, excluded: { title, body } }
-//   who            { eyebrow, heading, body[], link?, readout }
-//   faq            { eyebrow, heading, items: [{ q, a }] }
+//   rules          { eyebrow?, heading, items[], note }
+//   price          { eyebrow?, heading, notes[], body[], founding?, needs: { title, items[] }, excluded: { title, body } }
+//   who            { eyebrow?, heading, body[], link?, readout }
+//   faq            { eyebrow?, heading, items: [{ q, a }] }
 //   closing        { heading, body, primary, secondary? }
-// primary and secondary are { label, href }. Any string may name a price or
-// the founding rate by token ({ministryFrom}, {founding}); fillDeep() swaps
-// them in, and tuneUpMetadata() fills the title and description the same way.
+// primary and secondary are { label, href }. An eyebrow is optional, and
+// earns its place only when it tells the reader something the heading
+// doesn't (who the page is for, that a step is free, the price basis); with
+// none, the heading moves up into its space, as on the homepage. Readouts
+// carry data (a duration, credentials), two items at most; a line that is a
+// sentence is a `note`, set in plain small type. The tier prices are set
+// large in the display face, since they are what a reader compares.
+// Any string may name a price or the founding rate by token ({ministryFrom},
+// {founding}); fillDeep() swaps them in, and tuneUpMetadata() fills the title
+// and description the same way.
 // Keep the title to 60 characters and the description to 155 once filled.
 // The price table comes from the offer's tiers, never from copy. The closing
 // readout adds the capacity line (STUDIO.capacity) beside the response
-// promise.
+// promise. An `illustration` is a key in lib/content/illustrations.js: the
+// hero's shows at xl and up (as on the homepage), the deliverables' sits
+// between the heading and the list.
 
 const H2 = "font-display font-semibold text-[1.875rem] sm:text-[2.5rem] leading-[1.08] tracking-[-0.02em] text-balance"
 const H3 = "font-display font-semibold text-[1.3125rem] leading-tight tracking-[-0.01em] text-[#0F172A]"
+// The prices a reader compares, set large in the display face (as the
+// Tune-Up cards on the homepage).
+const TIER_PRICE = "font-display font-semibold text-[1.75rem] sm:text-[2rem] leading-none tracking-[-0.03em] text-[#0F172A]"
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F83]"
 const TEXT_LINK =
   "text-[15px] font-semibold text-[#1D4ED8] underline underline-offset-4 hover:text-[#1E40AF] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
@@ -61,6 +80,22 @@ const TEXT_LINK =
 const DELIVERABLE_GRID = {
   4: "sm:grid-cols-2 lg:grid-cols-4",
   5: "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5",
+}
+
+// A section's optional eyebrow: nothing at all when the copy has none.
+function Eyebrow({ text, tone = "day", className = "" }) {
+  if (!text) return null
+  return (
+    <Readout tone={tone} label className={className}>
+      {text}
+    </Readout>
+  )
+}
+
+// The heading's top margin: close under an eyebrow, or the eyebrow's own
+// space when there is none (`bare`).
+function headingGap(eyebrow, bare) {
+  return eyebrow ? "mt-3" : bare
 }
 
 // The image is the root site card (app/opengraph-image.js), as on the
@@ -93,43 +128,46 @@ export default function TuneUpPage({ content }) {
       <Navbar surface="night" />
       <main className="bg-white text-[#0F172A]">
         {/* Hero */}
-        <NightSection aria-labelledby="tune-up-title" className="pt-28 sm:pt-36 pb-16 sm:pb-24">
-          <FoldRule tone="night" draw />
-          <Readout tone="night" label className="mt-7">
-            {hero.eyebrow}
-          </Readout>
-          <Statement id="tune-up-title" className="mt-4 max-w-5xl">
-            {hero.statement}
-          </Statement>
-          <p className="mt-7 max-w-2xl text-lg sm:text-[1.1875rem] leading-relaxed text-night-ink-2">{hero.lede}</p>
-          <div className="mt-9 flex flex-col sm:flex-row gap-3">
-            <Link
-              href={hero.primary.href}
-              className={`group inline-flex items-center justify-center gap-2 h-12 px-6 bg-white text-[#0F172A] text-[15px] font-semibold hover:bg-[#F1F5F9] transition-colors ${FOCUS}`}
-            >
-              {hero.primary.label}
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-            </Link>
-            <Link
-              href={hero.secondary.href}
-              className={`inline-flex items-center justify-center gap-2 h-12 px-6 border border-night-line-2 text-white text-[15px] font-semibold hover:border-white transition-colors ${FOCUS}`}
-            >
-              <Mail className="w-4 h-4" aria-hidden="true" />
-              {hero.secondary.label}
-            </Link>
+        <NightSection aria-labelledby="tune-up-title" className="pt-28 sm:pt-36 pb-16 sm:pb-24" innerClassName={HERO_GRID}>
+          <div>
+            <FoldRule tone="night" draw />
+            <Eyebrow tone="night" text={hero.eyebrow} className="mt-7" />
+            <Statement id="tune-up-title" className={`${hero.eyebrow ? "mt-4" : "mt-7"} max-w-5xl`}>
+              {hero.statement}
+            </Statement>
+            <p className="mt-7 max-w-2xl text-lg sm:text-[1.1875rem] leading-relaxed text-night-ink-2">{hero.lede}</p>
+            <div className="mt-9 flex flex-col sm:flex-row gap-3">
+              <Link
+                href={hero.primary.href}
+                className={`group inline-flex items-center justify-center gap-2 h-12 px-6 bg-white text-[#0F172A] text-[15px] font-semibold hover:bg-[#F1F5F9] transition-colors ${FOCUS}`}
+              >
+                {hero.primary.label}
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+              </Link>
+              <Link
+                href={hero.secondary.href}
+                className={`inline-flex items-center justify-center gap-2 h-12 px-6 border border-night-line-2 text-white text-[15px] font-semibold hover:border-white transition-colors ${FOCUS}`}
+              >
+                <Mail className="w-4 h-4" aria-hidden="true" />
+                {hero.secondary.label}
+              </Link>
+            </div>
+            <Readout tone="night" className="mt-7">
+              {hero.readout}
+            </Readout>
           </div>
-          <Readout tone="night" className="mt-7">
-            {hero.readout}
-          </Readout>
+          {hero.illustration ? (
+            <div className="hidden xl:block">
+              <Illustration name={hero.illustration} sizes="24rem" />
+            </div>
+          ) : null}
         </NightSection>
 
         {/* The situation */}
         <DaySection field aria-labelledby="situation-heading" className="py-16 sm:py-24 border-b border-[#E2E8F0]">
           <FoldRule />
-          <Readout label className="mt-7">
-            {situation.eyebrow}
-          </Readout>
-          <h2 id="situation-heading" className={`mt-3 max-w-3xl ${H2}`}>
+          <Eyebrow text={situation.eyebrow} className="mt-7" />
+          <h2 id="situation-heading" className={`${headingGap(situation.eyebrow, "mt-7")} max-w-3xl ${H2}`}>
             {situation.heading}
           </h2>
           <ul className="mt-10 grid md:grid-cols-2 gap-x-10 gap-y-8 list-none p-0 m-0">
@@ -150,8 +188,8 @@ export default function TuneUpPage({ content }) {
           innerClassName="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16 items-start"
         >
           <div>
-            <Readout label>{freeStep.eyebrow}</Readout>
-            <h2 id="free-step-heading" className={`mt-3 ${H2}`}>
+            <Eyebrow text={freeStep.eyebrow} />
+            <h2 id="free-step-heading" className={`${headingGap(freeStep.eyebrow, "")} ${H2}`}>
               {freeStep.heading}
             </h2>
             <p className="mt-5 max-w-2xl text-[#475569] text-lg leading-relaxed">{freeStep.body}</p>
@@ -171,10 +209,8 @@ export default function TuneUpPage({ content }) {
         {/* The work */}
         <DaySection aria-labelledby="work-heading" className="py-16 sm:py-24 border-t border-[#E2E8F0]">
           <FoldRule />
-          <Readout label className="mt-7">
-            {work.eyebrow}
-          </Readout>
-          <h2 id="work-heading" className={`mt-3 ${H2}`}>
+          <Eyebrow text={work.eyebrow} className="mt-7" />
+          <h2 id="work-heading" className={`${headingGap(work.eyebrow, "mt-7")} ${H2}`}>
             {work.heading}
           </h2>
           <p className="mt-5 max-w-2xl text-[#475569] text-lg leading-relaxed">{work.lede}</p>
@@ -202,10 +238,8 @@ export default function TuneUpPage({ content }) {
         {scope ? (
           <DaySection aria-labelledby="scope-heading" className="py-16 sm:py-24 border-t border-[#E2E8F0]">
             <FoldRule />
-            <Readout label className="mt-7">
-              {scope.eyebrow}
-            </Readout>
-            <h2 id="scope-heading" className={`mt-3 max-w-3xl ${H2}`}>
+            <Eyebrow text={scope.eyebrow} className="mt-7" />
+            <h2 id="scope-heading" className={`${headingGap(scope.eyebrow, "mt-7")} max-w-3xl ${H2}`}>
               {scope.heading}
             </h2>
             <p className="mt-5 max-w-2xl text-[#475569] text-lg leading-relaxed">{scope.lede}</p>
@@ -253,10 +287,15 @@ export default function TuneUpPage({ content }) {
 
         {/* What you receive */}
         <DaySection field aria-labelledby="deliverables-heading" className="py-16 sm:py-24 border-y border-[#E2E8F0]">
-          <Readout label>{deliverables.eyebrow}</Readout>
-          <h2 id="deliverables-heading" className={`mt-3 ${H2}`}>
+          <Eyebrow text={deliverables.eyebrow} />
+          <h2 id="deliverables-heading" className={`${headingGap(deliverables.eyebrow, "")} ${H2}`}>
             {deliverables.heading}
           </h2>
+          {deliverables.illustration ? (
+            <div className="mt-10 max-w-4xl">
+              <Illustration name={deliverables.illustration} sizes="(min-width: 1024px) 56rem, 100vw" />
+            </div>
+          ) : null}
           <div className={`mt-12 grid gap-x-6 gap-y-10 ${DELIVERABLE_GRID[deliverables.items.length] || DELIVERABLE_GRID[4]}`}>
             {deliverables.items.map((item) => (
               <div key={item.title}>
@@ -287,10 +326,8 @@ export default function TuneUpPage({ content }) {
         {/* The ground rules */}
         <NightSection aria-labelledby="rules-heading" className="py-16 sm:py-24">
           <FoldRule tone="night" />
-          <Readout tone="night" label className="mt-7">
-            {rules.eyebrow}
-          </Readout>
-          <h2 id="rules-heading" className={`mt-3 ${H2}`}>
+          <Eyebrow tone="night" text={rules.eyebrow} className="mt-7" />
+          <h2 id="rules-heading" className={`${headingGap(rules.eyebrow, "mt-7")} ${H2}`}>
             {rules.heading}
           </h2>
           <ul className="mt-10 grid md:grid-cols-2 gap-x-10 gap-y-5 list-none p-0 m-0 max-w-5xl">
@@ -301,9 +338,7 @@ export default function TuneUpPage({ content }) {
               </li>
             ))}
           </ul>
-          <Readout tone="night" className="mt-10">
-            {rules.readout}
-          </Readout>
+          <p className="mt-10 text-[0.9375rem] leading-relaxed text-night-ink-2">{rules.note}</p>
         </NightSection>
 
         {/* Price */}
@@ -314,10 +349,8 @@ export default function TuneUpPage({ content }) {
         >
           <div>
             <FoldRule />
-            <Readout label className="mt-7">
-              {price.eyebrow}
-            </Readout>
-            <h2 id="price-heading" className={`mt-3 ${H2}`}>
+            <Eyebrow text={price.eyebrow} className="mt-7" />
+            <h2 id="price-heading" className={`${headingGap(price.eyebrow, "mt-7")} ${H2}`}>
               {price.heading}
             </h2>
             <table className="mt-8 w-full max-w-xl border-collapse">
@@ -335,12 +368,10 @@ export default function TuneUpPage({ content }) {
               <tbody>
                 {offer.tiers.map((tier) => (
                   <tr key={tier.label} className="border-b border-[#E2E8F0]">
-                    <th scope="row" className="py-4 text-left font-medium text-[1.0625rem] text-[#0F172A]">
+                    <th scope="row" className="py-5 text-left font-medium text-[1.0625rem] text-[#0F172A]">
                       {tier.label}
                     </th>
-                    <td className="py-4 text-right font-display font-semibold text-[1.5rem] tracking-[-0.01em] text-[#0F172A]">
-                      {formatUsd(tier.amount)}
-                    </td>
+                    <td className={`py-5 text-right ${TIER_PRICE}`}>{formatUsd(tier.amount)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -372,7 +403,7 @@ export default function TuneUpPage({ content }) {
           </div>
         </DaySection>
 
-        {/* Who does the work */}
+        {/* Who does the work: the first-person bio beside the photo */}
         <DaySection
           field
           aria-labelledby="who-heading"
@@ -381,10 +412,8 @@ export default function TuneUpPage({ content }) {
         >
           <div className="max-w-3xl">
             <FoldRule />
-            <Readout label className="mt-7">
-              {who.eyebrow}
-            </Readout>
-            <h2 id="who-heading" className={`mt-3 ${H2}`}>
+            <Eyebrow text={who.eyebrow} className="mt-7" />
+            <h2 id="who-heading" className={`${headingGap(who.eyebrow, "mt-7")} ${H2}`}>
               {who.heading}
             </h2>
             <div className="mt-6 space-y-4 text-[#475569] text-lg leading-relaxed">
@@ -406,8 +435,8 @@ export default function TuneUpPage({ content }) {
         {/* FAQ */}
         <DaySection aria-labelledby="faq-heading" className="py-16 sm:py-24">
           <div className="max-w-3xl">
-            <Readout label>{faq.eyebrow}</Readout>
-            <h2 id="faq-heading" className={`mt-3 ${H2}`}>
+            <Eyebrow text={faq.eyebrow} />
+            <h2 id="faq-heading" className={`${headingGap(faq.eyebrow, "")} ${H2}`}>
               {faq.heading}
             </h2>
             <div className="mt-8 divide-y divide-[#E2E8F0] border border-[#E2E8F0] bg-white">
@@ -424,7 +453,7 @@ export default function TuneUpPage({ content }) {
           </div>
         </DaySection>
 
-        {/* Closing call to action: the three ways to reach Hunter */}
+        {/* Closing call to action: the ways to reach us */}
         <DaySection aria-labelledby="closing-heading" className="py-16 sm:py-24 border-t border-[#E2E8F0]">
           <div className="max-w-2xl">
             <h2 id="closing-heading" className={`mb-3 ${H2}`}>

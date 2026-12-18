@@ -36,8 +36,8 @@ export default function Footer() {
               {STUDIO.legalName} · {STUDIO.place}
             </p>
             <p className="mt-3 text-[0.9375rem] leading-relaxed text-night-ink-2">
-              {STUDIO.kicker} for churches, nonprofits and small businesses, with free tools and guides he built and
-              maintains.
+              {STUDIO.kicker} for nonprofits and small businesses, plus free tools and guides we built and keep
+              up to date.
             </p>
             <Readout tone="night" className="mt-5">
               {STUDIO.independenceReadout}

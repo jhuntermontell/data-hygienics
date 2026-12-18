@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
-import { createClient as createServiceClient } from "@supabase/supabase-js"
+import { getRequestUser } from "@/lib/supabase/request-user"
 import { POLICY_SLUGS, FREE_POLICY_SLUGS } from "@/lib/policies"
-import { isSubscriptionPaid } from "@/lib/stripe/entitlement"
-import { getPlanAccess, STARTER_POLICY_LIMIT } from "@/lib/stripe/access"
+import { STARTER_POLICY_LIMIT } from "@/lib/stripe/access"
+import { loadUserAccess } from "@/lib/stripe/user-access"
 
 /**
  * Server-side policy save. RLS only checks ownership, so without this
@@ -14,32 +13,11 @@ import { getPlanAccess, STARTER_POLICY_LIMIT } from "@/lib/stripe/access"
 export async function POST(request) {
   try {
     // Resolve the authenticated user (cookie session first, bearer token
-    // fallback to match the other server routes in this project).
-    let userId = null
-    try {
-      const supabase = await createClient()
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-      if (user?.id) userId = user.id
-    } catch {
-      // ignore
-    }
-
-    const service = createServiceClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    )
-
-    if (!userId) {
-      const authHeader = request.headers.get("authorization")
-      if (authHeader) {
-        const token = authHeader.replace("Bearer ", "")
-        const {
-          data: { user },
-        } = await service.auth.getUser(token)
-        if (user?.id) userId = user.id
-      }
+    // fallback; lib/supabase/request-user.js).
+    const { userId, service } = await getRequestUser(request)
+    if (!service) {
+      console.error("Policy save: Supabase service role is not configured")
+      return NextResponse.json({ error: "Server error" }, { status: 500 })
     }
 
     if (!userId) {
@@ -54,34 +32,28 @@ export async function POST(request) {
       return NextResponse.json({ error: "Invalid policy type" }, { status: 400 })
     }
 
-    // Entitlement lookup. Fetch both in parallel and destructure errors.
+    // Entitlement lookup: the same resolution the UI and the IR routes use
+    // (loadUserAccess: a valid promo, else a paid Stripe subscription within
+    // its period, plus one-time purchases and the admin flag). Individual
+    // policy purchases are read alongside for the per-policy check below.
     // A failed lookup returns 500 so a paid user never sees "upgrade
     // required" during a transient Supabase outage.
     const [
-      { data: sub, error: subError },
+      { plan, access, error: accessError },
       { data: purchases, error: purchaseError },
-      { data: profile, error: profileError },
     ] = await Promise.all([
-      service
-        .from("subscriptions")
-        .select("plan, status, current_period_end")
-        .eq("user_id", userId)
-        .maybeSingle(),
+      loadUserAccess(service, userId),
       service
         .from("one_time_purchases")
         .select("purchase_type, metadata")
-        .eq("user_id", userId),
-      service
-        .from("profiles")
-        .select("is_admin")
-        .eq("id", userId)
-        .maybeSingle(),
+        .eq("user_id", userId)
+        .eq("purchase_type", "individual_policy"),
     ])
 
-    if (subError || purchaseError || profileError) {
+    if (accessError || purchaseError) {
       console.error(
         "Policy entitlement lookup failed:",
-        JSON.stringify(subError || purchaseError || profileError)
+        JSON.stringify(accessError || purchaseError)
       )
       return NextResponse.json(
         { error: "Could not verify policy access. Please try again." },
@@ -89,15 +61,10 @@ export async function POST(request) {
       )
     }
 
-    const plan = sub?.plan || "free"
-    const status = sub?.status || "inactive"
-    const isPaid = isSubscriptionPaid(sub)
-    const isAdmin = profile?.is_admin === true
-    // Merged access: plan grants + one-time purchase grants (docs_pack,
-    // policy_bundle, etc). access.canAccessPolicies being true here means
-    // the user has full-library access through ANY source. Admin flag
-    // short-circuits to full access.
-    const access = getPlanAccess(plan, status, purchases || [], isAdmin)
+    // `plan` is the effective plan: "starter" here means a paid (or
+    // promo-granted) Starter plan, never a lapsed one. access.canAccessPolicies
+    // is true when the user has full-library access through ANY source: a
+    // plan, a one-time purchase (docs_pack, policy_bundle) or the admin flag.
 
     const isFreePolicy = FREE_POLICY_SLUGS.includes(policySlug)
     const hasIndividualPurchase = (purchases || []).some(
@@ -157,7 +124,7 @@ export async function POST(request) {
       // getPlanAccess has already merged these into a single flag, so this
       // branch handles all of them.
       authorized = true
-    } else if (isPaid && plan === "starter") {
+    } else if (plan === "starter") {
       // Starter: 2 paid policies. Editing existing never counts.
       if (existingPolicy) {
         authorized = true

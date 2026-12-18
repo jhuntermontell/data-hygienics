@@ -5,6 +5,7 @@ import AudienceBadge from "./AudienceBadge"
 import CitedText from "./CitedText"
 import SourceList from "./SourceList"
 import RelatedContent from "./RelatedContent"
+import StudioNextStep from "@/app/components/studio/StudioNextStep"
 import TierChecker from "./TierChecker"
 import { knownCitations } from "./libraryHelpers"
 import { citationOrder, stripCitations } from "@/lib/content"
@@ -170,6 +171,7 @@ export default function GuideArticle({ entry }) {
         </section>
       ) : null}
 
+      <StudioNextStep audience={entry.audience} />
       <FaqSection faqs={entry.faqs} />
       <RelatedContent related={related} />
       <SourceList ids={ids} />

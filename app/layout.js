@@ -34,8 +34,7 @@ const siteTitle = `${SITE.name} | ${SITE.tagline.replace(/\.$/, "")}`
 // The site card from app/opengraph-image.js (lib/og.js). The file-based
 // image already wins for og:image; this keeps twitter:image on the same card.
 const ogImage = { url: "/opengraph-image", width: 1200, height: 630, alt: "Data Hygienics: know who holds your keys" }
-// Hunter Montell's studio (lib/site.js SITE.description, the studio plan's
-// wording). The library pages describe the library in their own metadata.
+// The studio's line (lib/site.js SITE.description). The library pages describe the library in their own metadata.
 const socialDescription = SITE.description
 
 export const metadata = {

@@ -19,14 +19,9 @@
 import Anthropic from "@anthropic-ai/sdk"
 import { NextResponse } from "next/server"
 import { resolveMember } from "@/lib/assistant/auth"
-import { readUsage, recordUsage, BREAK_MESSAGE } from "@/lib/assistant/usage"
+import { checkCaps, recordUsage, BREAK_MESSAGE } from "@/lib/assistant/usage"
 import { sumUsage, billedInput, answerText } from "@/lib/assistant/pipeline"
-import {
-  DAILY_MESSAGE_CAP,
-  MONTHLY_TOKEN_CAP,
-  READ_MAX_IMAGE_CHARS,
-  READ_MAX_TEXT_CHARS,
-} from "@/lib/assistant/limits"
+import { MONTHLY_TOKEN_CAP, READ_MAX_IMAGE_CHARS, READ_MAX_TEXT_CHARS } from "@/lib/assistant/limits"
 import { MEDIA_TYPES, READ_KINDS, buildReadRequest, extractJsonObject, scrubRead } from "@/lib/map/read"
 
 export const runtime = "nodejs"
@@ -92,29 +87,16 @@ export async function POST(request) {
     const parsed = parseBody(await request.json().catch(() => null))
     if (parsed.error) return reply({ error: parsed.error }, 400)
 
-    const before = await readUsage(service, userId)
-    if (before.error) {
-      console.error("Map read usage lookup failed:", JSON.stringify(before.error))
-      return reply({ error: BREAK_MESSAGE }, 503)
-    }
-    if (before.messagesToday >= DAILY_MESSAGE_CAP) {
-      return reply(
-        { error: `You've asked ${DAILY_MESSAGE_CAP} questions today, the daily limit. It resets at midnight UTC.` },
-        429
-      )
-    }
-    if (before.monthUsed >= MONTHLY_TOKEN_CAP) {
-      return reply({ error: "You've used this month's assistant allowance. It resets on the 1st (UTC)." }, 429)
-    }
+    const caps = await checkCaps(service, userId, { label: "Map read" })
+    if (caps.error) return reply({ error: caps.error }, caps.status)
+    const before = caps.usage
 
-    if (!process.env.ANTHROPIC_API_KEY) {
-      console.error("Map read: ANTHROPIC_API_KEY is not set")
-      return reply({ error: BREAK_MESSAGE }, 503)
-    }
-
+    // Two 12-second tries fit inside maxDuration (30s) with room for auth and
+    // the usage read, so a slow or failed model call still ends in this
+    // route's own JSON error rather than the platform's timeout.
     let message
     try {
-      message = await anthropic().messages.create(buildReadRequest(parsed), { timeout: 25_000, maxRetries: 1 })
+      message = await anthropic().messages.create(buildReadRequest(parsed), { timeout: 12_000, maxRetries: 1 })
     } catch (err) {
       if (err instanceof Anthropic.RateLimitError) return reply({ error: BUSY_MESSAGE }, 429)
       // Status and error type only: an API error message can describe the input.

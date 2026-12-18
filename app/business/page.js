@@ -19,8 +19,8 @@ function ServicesLine() {
   return (
     <section aria-label="Hands-on help from the studio" className="px-4 sm:px-6 pb-14 bg-white">
       <p className="max-w-7xl mx-auto text-[0.9375rem] leading-relaxed text-[#475569]">
-        Want it fixed, not just checked? Hunter Montell does that work for churches, nonprofits and small
-        businesses, at a fixed price in writing.{" "}
+        Rather have someone fix it for you? We do that for nonprofits and small businesses, at a fixed
+        price in writing.{" "}
         <Link
           href="/services"
           className="group inline-flex items-center gap-1 font-semibold text-[#1D4ED8] underline underline-offset-2 hover:text-[#1E40AF] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"

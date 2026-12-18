@@ -11,8 +11,8 @@ import Booking from "./Booking"
 // top of app/api/inquiries/route.js.
 
 export const metadata = {
-  title: "Thanks for writing to Hunter | Data Hygienics",
-  description: "Your message reached Hunter Montell. Pick a time for a free call, or do nothing and he'll reply by the end of the next business day.",
+  title: "Thanks for writing | Data Hygienics",
+  description: "We have your message. Pick a time for a free call, or sit tight and we'll reply by the end of the next business day.",
   alternates: { canonical: `${SITE.url}/start-a-project/thanks` },
   robots: { index: false, follow: false },
 }

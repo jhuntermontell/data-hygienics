@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { normalizeDomain, normalizeSelector, DOMAIN_ERRORS } from "@/lib/email-check/domain"
 import { checkDomain } from "@/lib/email-check/check"
-import { createRateLimiter } from "@/lib/email-check/rate-limit"
+import { createRateLimiter, clientKey } from "@/lib/rate-limit"
 
 // The free email spoofing check (/email-check). POST only, so the domain never
 // sits in a URL, a server log line or a browser history entry. Nothing is
@@ -12,12 +12,6 @@ const MAX_BODY_BYTES = 2048
 const take = createRateLimiter()
 
 const NO_STORE = { "Cache-Control": "no-store" }
-
-function clientKey(request) {
-  const forwarded = request.headers.get("x-forwarded-for")
-  if (forwarded) return forwarded.split(",")[0].trim()
-  return request.headers.get("x-real-ip") || "unknown"
-}
 
 function reply(body, status = 200, headers = {}) {
   return NextResponse.json(body, { status, headers: { ...NO_STORE, ...headers } })

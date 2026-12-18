@@ -182,10 +182,10 @@ export default function UrgentForm() {
 
       {status === "failed" ? (
         <div ref={failRef} tabIndex={-1} role="alert" className="mt-6 border border-[#B91C1C] bg-[#FEF2F2] p-4 focus:outline-none">
-          <p className="font-semibold text-[#7F1D1D]">Your message didn&apos;t reach Hunter</p>
+          <p className="font-semibold text-[#7F1D1D]">Your message didn&apos;t send</p>
           <p className="mt-1 text-[0.9375rem] leading-relaxed text-[#334155]">
             {failure ? `${failure} ` : null}
-            What you typed is still here. Try again in a minute, or email Hunter yourself at:
+            What you typed is still here. Try again in a minute, or email us at:
           </p>
           <a
             href={`mailto:${CONTACT.email}`}
@@ -215,7 +215,7 @@ export default function UrgentForm() {
       </button>
       <p className="mt-4 text-[0.875rem] text-[#64748B]">{URGENT.passwordLine} Don&apos;t include one here either.</p>
       <p role="status" className="sr-only">
-        {sending ? "Sending to Hunter." : ""}
+        {sending ? "Sending your message." : ""}
       </p>
     </form>
   )

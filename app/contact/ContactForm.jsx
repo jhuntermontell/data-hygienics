@@ -66,7 +66,7 @@ export default function ContactForm({ topic = null }) {
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor={ids.name} className={LABEL}>
-            Your name
+            What&apos;s your name?
           </label>
           <input
             id={ids.name}
@@ -81,7 +81,7 @@ export default function ContactForm({ topic = null }) {
         </div>
         <div>
           <label htmlFor={ids.email} className={LABEL}>
-            Your email
+            What&apos;s your email address?
           </label>
           <input
             id={ids.email}
@@ -98,7 +98,7 @@ export default function ContactForm({ topic = null }) {
 
       <div className="mt-5">
         <label htmlFor={ids.message} className={LABEL}>
-          Your message
+          What would you like to tell us?
         </label>
         {topic?.hint ? (
           <p id={ids.hint} className="mt-1 text-[0.9375rem] text-[#475569]">
@@ -129,14 +129,14 @@ export default function ContactForm({ topic = null }) {
               Sending
             </>
           ) : (
-            "Send to Hunter"
+            "Send message"
           )}
         </button>
 
         <div aria-live="polite" className="text-[0.9375rem] leading-snug">
           {status === "sent" ? (
             <p className="font-medium text-[#0F766E]">
-              Sent to Hunter. He replies by the end of the next business day, to the email address you gave.
+              Thanks, it&apos;s sent. We&apos;ll reply by the end of the next business day, to the email address you gave.
             </p>
           ) : null}
         </div>
@@ -145,14 +145,14 @@ export default function ContactForm({ topic = null }) {
       {status === "failed" || status === "offline" ? (
         <p role="alert" className="mt-4 text-[0.9375rem] font-medium text-[#B91C1C]">
           {status === "failed"
-            ? "Your message didn't send. Wait a minute and try again."
-            : "Your message couldn't reach the form service. Check your connection and try again."}
+            ? "Your message didn't send, but it's still here. Wait a minute and try again."
+            : "We couldn't reach the form service. Check your internet connection and try again. Your message is still here."}
         </p>
       ) : null}
 
       <p className="mt-6 text-[0.875rem] leading-relaxed text-[#64748B]">
-        Messages reach Hunter through Formspree, the form service this site uses. Leave out passwords, codes and
-        account numbers. Hunter never needs them.
+        Messages reach us through Formspree, the form service this site uses. Please leave out passwords, codes and
+        account numbers. We never need them.
       </p>
     </form>
   )

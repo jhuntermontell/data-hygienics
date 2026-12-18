@@ -20,7 +20,7 @@ export default function TermsPage() {
             <h2 className="text-lg font-semibold text-[#0F172A] mb-3">1. What Data Hygienics is</h2>
             <ul className="space-y-2 text-[#475569] text-sm leading-relaxed">
               {/* Studio rebrand, Dec 2026: owner to review with counsel */}
-              <li>Data Hygienics is Hunter Montell&apos;s studio for churches, nonprofits and small businesses, plus free security tools, a research library and member tools for existing members.</li>
+              <li>Data Hygienics is Hunter Montell&apos;s studio for nonprofits and small businesses, plus free security tools, a research library and member tools for existing members.</li>
               <li>We provide tools, reports, and educational content.</li>
               <li>We are not a law firm, accounting firm, or licensed security consultant. Our tools do not constitute legal or professional advice.</li>
               <li>Results are informational. You are responsible for your own security decisions.</li>

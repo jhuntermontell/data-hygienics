@@ -168,7 +168,7 @@ export default function ThreatsIndexPage() {
             <div>
               <h2 className="text-base font-display font-semibold text-[#0F172A]">How we build these</h2>
               <p className="text-sm text-[#475569] mt-1 leading-relaxed">
-                We read the government reports, standards, and incident write-ups first, then write in plain English.
+                We read the government reports, standards and incident write-ups first, then write it up so anyone can follow it.
                 Each entry shows when we last reviewed it. We take no money from anyone we cite or recommend.{" "}
                 <Link href="/how-it-works" className="font-semibold text-[#1D4ED8] underline underline-offset-2">
                   How the research is done
