@@ -9,6 +9,9 @@ import Readout from "@/app/components/brand/Readout"
 
 export const H2 = "font-display font-semibold text-[1.875rem] sm:text-[2.5rem] leading-[1.08] tracking-[-0.02em] text-balance"
 export const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F83]"
+// A night hero with an illustration: one column until xl, then the copy and a
+// 24rem picture. Shared with the Tune-Up pages so the three heroes match.
+export const HERO_GRID = "xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:gap-10 xl:items-center"
 
 // Local review (NEXT_PUBLIC_SHOW_DRAFTS=1) shows content that production
 // holds back: unconfirmed facts and unapproved client projects. Same

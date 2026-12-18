@@ -918,6 +918,8 @@ const STUDIO_FILES = [
   "lib/content/work.js",
   "lib/content/urgent.js",
   "lib/content/free-tools.js",
+  "lib/content/not-found.js",
+  "lib/content/illustrations.js",
 ]
 let studioFiles = 0
 {

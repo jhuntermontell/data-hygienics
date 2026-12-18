@@ -1,15 +1,21 @@
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import FoldRule from "@/app/components/brand/FoldRule"
+import Illustration from "@/app/components/brand/Illustration"
 import Readout from "@/app/components/brand/Readout"
 import Statement from "@/app/components/brand/Statement"
 import { NightSection } from "@/app/components/brand/Surface"
-import { FOCUS } from "./HomeParts"
+import { FOCUS, HERO_GRID } from "./HomeParts"
 
 // 1. The homepage's first screen and its only h1: the promise, the problem
 // in the visitor's terms and the two ways forward. The page speaks as "we";
 // Hunter's name and photo wait for the bio section (HomeWho), which says who
 // the "we" is (owner decision, Dec 17, 2026).
+//
+// `hero.illustration` (a key in lib/content/illustrations.js) sits to the
+// right at xl and up, where the statement leaves the room. Below that the
+// column would squeeze the statement onto extra lines, so the picture is
+// hidden, and a hidden lazy image is never downloaded.
 
 // The statement with its accent phrase in the night accent (#5EEAD4, 12.07:1
 // on navy). Falls back to plain text if the accent isn't in the statement.
@@ -27,7 +33,7 @@ function Headline({ statement, accent }) {
 
 export default function HomeHero({ hero }) {
   return (
-    <NightSection aria-labelledby="home-title" className="pt-28 sm:pt-36 pb-16 sm:pb-24">
+    <NightSection aria-labelledby="home-title" className="pt-28 sm:pt-36 pb-16 sm:pb-24" innerClassName={HERO_GRID}>
       <div>
         <FoldRule tone="night" draw />
         <Readout tone="night" label className="mt-7">
@@ -54,6 +60,11 @@ export default function HomeHero({ hero }) {
         </div>
         <p className="mt-6 text-[0.9375rem] leading-relaxed text-night-ink-2">{hero.note}</p>
       </div>
+      {hero.illustration ? (
+        <div className="hidden xl:block">
+          <Illustration name={hero.illustration} sizes="24rem" />
+        </div>
+      ) : null}
     </NightSection>
   )
 }
