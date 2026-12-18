@@ -4,9 +4,10 @@ import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, ArrowRight, Check, Copy, Loader2 } from "lucide-react"
+import { currentRef } from "@/app/components/RefCapture"
 import { EVENTS, track } from "@/lib/analytics"
 import { CONTACT } from "@/lib/content/studio"
-import { HANDOFF_KEY, NEEDS, QUESTIONS, STEPS, answerLines, showsBudget } from "@/lib/intake/fields"
+import { HANDOFF_KEY, NEEDS, QUESTIONS, STEPS, answerLines, cleanRef, showsBudget } from "@/lib/intake/fields"
 import { HONEYPOT_FIELD, firstName, stepWithError, validateStep } from "@/lib/intake/validate"
 
 // The studio intake: three short steps, answers kept in this component until
@@ -22,6 +23,10 @@ import { HONEYPOT_FIELD, firstName, stepWithError, validateStep } from "@/lib/in
 // them) and goes to /start-a-project/thanks. Nothing personal goes in a URL.
 // If the send fails, the answers stay on screen with our plain email
 // address and a way to copy them.
+//
+// The send also carries the link tag the visitor arrived with (?ref=, kept
+// by app/components/RefCapture.jsx), checked again on the server. It is
+// never shown on the page or in the copied answers.
 //
 // Analytics (lib/analytics.js), buckets only: intake_started on the
 // visitor's first answer in step 1, { source }; intake_submitted when the
@@ -40,6 +45,7 @@ function initialAnswers(preset) {
     org_type: preset?.org_type || "",
     logins_band: "",
     email_host: "",
+    sensitive_data: "",
     timeline: "",
     budget_band: "",
     approvers: "",
@@ -49,6 +55,7 @@ function initialAnswers(preset) {
     domain: "",
     phone: "",
     reach_by: "",
+    heard_from: "",
     notes: "",
   }
 }
@@ -175,9 +182,11 @@ export default function IntakeForm({ preset }) {
     setFailure(null)
     setCopied(false)
 
+    const ref = cleanRef(currentRef())
     const payload = {
       kind: "project",
       source,
+      ...(ref ? { ref } : {}),
       ...submittedAnswers(answers),
       [HONEYPOT_FIELD]: trap,
       elapsed_ms: openedAt.current === null ? undefined : Math.round(performance.now() - openedAt.current),
@@ -296,6 +305,7 @@ export default function IntakeForm({ preset }) {
           <>
             <ChoiceGroup field="logins_band" type="radio" value={answers.logins_band} error={errors.logins_band} onPick={setField} />
             <ChoiceGroup field="email_host" type="radio" value={answers.email_host} error={errors.email_host} onPick={setField} />
+            <ChoiceGroup field="sensitive_data" type="radio" value={answers.sensitive_data} error={errors.sensitive_data} onPick={setField} />
             <ChoiceGroup field="timeline" type="radio" value={answers.timeline} error={errors.timeline} onPick={setField} />
             {budgetShown ? (
               <ChoiceGroup field="budget_band" type="radio" value={answers.budget_band} error={errors.budget_band} onPick={setField} />
@@ -331,6 +341,7 @@ export default function IntakeForm({ preset }) {
             />
             <TextField field="phone" type="tel" inputMode="tel" value={answers.phone} error={errors.phone} onChange={setField} autoComplete="tel" />
             <ChoiceGroup field="reach_by" type="radio" value={answers.reach_by} error={errors.reach_by} onPick={setField} />
+            <ChoiceGroup field="heard_from" type="radio" value={answers.heard_from} error={errors.heard_from} onPick={setField} />
             <TextField field="notes" multiline value={answers.notes} error={errors.notes} onChange={setField} />
           </>
         ) : null}

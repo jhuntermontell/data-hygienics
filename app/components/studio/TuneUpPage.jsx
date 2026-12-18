@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowRight, Check, ChevronDown, Mail } from "lucide-react"
+import { ArrowRight, Check, ChevronDown, Mail, X } from "lucide-react"
 import Navbar from "@/app/components/Navbar"
 import Footer from "@/app/components/Footer"
 import SchemaScript from "@/app/components/SchemaScript"
@@ -20,9 +20,10 @@ import { fill, fillDeep, formatUsd } from "@/lib/studio"
 // One Tech & Security Tune-Up page: /ministries (the Ministry Tune-Up) and
 // /offices (shown as the Business Tune-Up). Each page is a thin wrapper that
 // passes its content module (lib/content/tune-up.js,
-// lib/content/office-tune-up.js) to this renderer. Ten sections:
-// hero, the situation, the free first step, the work, what you keep, the
-// access rules, price, who does the work, questions, and the call to action.
+// lib/content/office-tune-up.js) to this renderer. Eleven sections:
+// hero, the situation, the free first step, the work, the scope, what you
+// keep, the access rules, price, who does the work, questions, and the call
+// to action.
 //
 // Voice (owner decision, Dec 17, 2026): the copy speaks as "we". Hunter's
 // name stays out of the hero, every heading and the meta title. `who` is the
@@ -36,7 +37,14 @@ import { fill, fillDeep, formatUsd } from "@/lib/studio"
 //   situation      { eyebrow?, heading, items[], after }
 //   freeStep       { eyebrow?, heading, body, after, card: { name, imperative, readout, href } }
 //   work           { eyebrow?, heading, lede, steps: [{ name, imperative, body }], limits }
-//   deliverables   { eyebrow?, heading, illustration?, items: [{ title, body }] }
+//   scope?         { eyebrow?, heading, lede, found: { title, body }, inScope: { title, items[] },
+//                    outOfScope: { title, items[] }, notes: [{ title, body }] }
+//                  How accounts are found and where the work stops (strategy
+//                  decision of Dec 16, 2026), so no page promises "every account".
+//   deliverables   { eyebrow?, heading, illustration?, items: [{ title, body }], sample?: { label, href, note } }
+//                  `sample` links a one-page PDF of a fictional organization's
+//                  account map (public/samples/), so a visitor can see the
+//                  deliverable before booking.
 //   rules          { eyebrow?, heading, items[], note }
 //   price          { eyebrow?, heading, notes[], body[], founding?, needs: { title, items[] }, excluded: { title, body } }
 //   who            { eyebrow?, heading, body[], link?, readout }
@@ -60,6 +68,7 @@ import { fill, fillDeep, formatUsd } from "@/lib/studio"
 // between the heading and the list.
 
 const H2 = "font-display font-semibold text-[1.875rem] sm:text-[2.5rem] leading-[1.08] tracking-[-0.02em] text-balance"
+const H3 = "font-display font-semibold text-[1.3125rem] leading-tight tracking-[-0.01em] text-[#0F172A]"
 // The prices a reader compares, set large in the display face (as the
 // Tune-Up cards on the homepage).
 const TIER_PRICE = "font-display font-semibold text-[1.75rem] sm:text-[2rem] leading-none tracking-[-0.03em] text-[#0F172A]"
@@ -104,7 +113,7 @@ export function tuneUpMetadata(content) {
 export default function TuneUpPage({ content }) {
   const offer = OFFERS[content.offer]
   if (!offer?.tiers) throw new Error(`TuneUpPage: unknown Tune-Up offer "${content.offer}"`)
-  const { hero, situation, freeStep, work, deliverables, rules, price, who, faq, closing } = fillDeep(content)
+  const { hero, situation, freeStep, work, scope, deliverables, rules, price, who, faq, closing } = fillDeep(content)
 
   return (
     <>
@@ -225,6 +234,57 @@ export default function TuneUpPage({ content }) {
           </p>
         </DaySection>
 
+        {/* The scope: how accounts are found, what's in and out, and two limits */}
+        {scope ? (
+          <DaySection aria-labelledby="scope-heading" className="py-16 sm:py-24 border-t border-[#E2E8F0]">
+            <FoldRule />
+            <Eyebrow text={scope.eyebrow} className="mt-7" />
+            <h2 id="scope-heading" className={`${headingGap(scope.eyebrow, "mt-7")} max-w-3xl ${H2}`}>
+              {scope.heading}
+            </h2>
+            <p className="mt-5 max-w-2xl text-[#475569] text-lg leading-relaxed">{scope.lede}</p>
+            <div className="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+              <div className="md:col-span-2 lg:col-span-1">
+                <FoldRule />
+                <h3 className={`mt-5 ${H3}`}>{scope.found.title}</h3>
+                <p className="mt-3 text-[0.9375rem] leading-relaxed text-[#475569]">{scope.found.body}</p>
+              </div>
+              <div>
+                <FoldRule />
+                <h3 className={`mt-5 ${H3}`}>{scope.inScope.title}</h3>
+                <ul className="mt-4 space-y-2.5 list-none p-0 m-0">
+                  {scope.inScope.items.map((item) => (
+                    <li key={item} className="flex gap-2.5 text-[0.9375rem] leading-relaxed text-[#475569]">
+                      <Check className="mt-1 w-4 h-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <FoldRule />
+                <h3 className={`mt-5 ${H3}`}>{scope.outOfScope.title}</h3>
+                <ul className="mt-4 space-y-2.5 list-none p-0 m-0">
+                  {scope.outOfScope.items.map((item) => (
+                    <li key={item} className="flex gap-2.5 text-[0.9375rem] leading-relaxed text-[#475569]">
+                      <X className="mt-1 w-4 h-4 shrink-0 text-[#64748B]" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="mt-12 grid gap-6 md:grid-cols-2 max-w-5xl">
+              {scope.notes.map((note) => (
+                <div key={note.title} className="border border-[#E2E8F0] bg-[#F8FAFC] p-5 sm:p-6">
+                  <h3 className="font-display font-semibold text-[1.125rem] leading-tight text-[#0F172A]">{note.title}</h3>
+                  <p className="mt-2 text-[0.9375rem] leading-relaxed text-[#334155]">{note.body}</p>
+                </div>
+              ))}
+            </div>
+          </DaySection>
+        ) : null}
+
         {/* What you receive */}
         <DaySection field aria-labelledby="deliverables-heading" className="py-16 sm:py-24 border-y border-[#E2E8F0]">
           <Eyebrow text={deliverables.eyebrow} />
@@ -247,6 +307,20 @@ export default function TuneUpPage({ content }) {
               </div>
             ))}
           </div>
+          {deliverables.sample ? (
+            <p className="mt-10 flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1">
+              <a
+                href={deliverables.sample.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`group inline-flex items-center gap-2 text-[15px] font-semibold text-[#1D4ED8] underline underline-offset-4 decoration-[#1D4ED8]/30 hover:decoration-[#1D4ED8] ${FOCUS}`}
+              >
+                {deliverables.sample.label}
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+              </a>
+              <span className="text-sm text-[#475569]">{deliverables.sample.note}</span>
+            </p>
+          ) : null}
         </DaySection>
 
         {/* The ground rules */}

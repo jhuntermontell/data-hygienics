@@ -28,7 +28,7 @@ function body() {
   return [
     `# ${SITE.name}`,
     "",
-    `> ${STUDIO.kicker} for US nonprofits, including churches and ministries, and small businesses with up to about 40 people who have a login. We find every account an organization runs on, put each one back in its own name and lock it down, for a fixed price in writing. ${SITE.name} is one person, ${PERSON.name}, in ${STUDIO.place}.`,
+    `> ${STUDIO.kicker} for US nonprofits, including churches and ministries, and small businesses with up to about 40 people who have a login. We map the accounts an organization depends on, put each one back in its own name and lock it down, for a fixed price in writing. ${SITE.name} is one person, ${PERSON.name}, in ${STUDIO.place}.`,
     "",
     `- Service area: ${STUDIO.serviceArea.onSite}; ${STUDIO.serviceArea.remote.charAt(0).toLowerCase()}${STUDIO.serviceArea.remote.slice(1)}.`,
     `- Response time: ${RESPONSE.we} It is not an emergency line or a help desk.`,

@@ -2,6 +2,7 @@ import { IBM_Plex_Mono, Inter, Inter_Tight } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { Providers } from "./providers"
 import SchemaScript from "./components/SchemaScript"
+import RefCapture from "./components/RefCapture"
 import { organizationSchema } from "@/lib/schema"
 import { SITE } from "@/lib/site"
 import "./globals.css"
@@ -84,6 +85,8 @@ export default function RootLayout({ children }) {
       <body className={`${inter.variable} ${interTight.variable} ${plexMono.variable} antialiased`}>
         <SchemaScript schema={organizationSchema()} />
         <Providers>{children}</Providers>
+        {/* Keeps a ?ref= link tag in this tab for the intake form. Renders nothing. */}
+        <RefCapture />
         {/* Sends nothing until Web Analytics is switched on in the Vercel dashboard. */}
         <Analytics />
       </body>

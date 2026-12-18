@@ -73,8 +73,10 @@ export function entryMetadata(entry) {
 export const SITE_OG_CARD = {
   eyebrow: SITE.kicker,
   title: SITE.tagline.replace(/\.$/, ""),
-  // The studio's supporting line (studio plan of Dec 15, 2026, section 1).
-  line: "We find every account your nonprofit or small business runs on, put each one back in your name and lock it down.",
+  // The studio's supporting line (studio plan of Dec 15, 2026, section 1),
+  // worded like the homepage lede: we map the accounts an organization
+  // depends on, never "every account" (strategy decision of Dec 16, 2026).
+  line: "We map the accounts your nonprofit or small business depends on, put each one back in your name and lock it down.",
   tone: "home",
 }
 

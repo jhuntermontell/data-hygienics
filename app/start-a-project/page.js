@@ -21,7 +21,10 @@ import IntakeForm from "./IntakeForm"
 // Question wording lives in lib/intake/fields.js; the form posts to
 // app/api/inquiries. `?for=` pre-selects an answer for visitors arriving
 // from an offer page (presetFor accepts known values only), so the page
-// renders per request; the canonical URL carries no query.
+// renders per request; the canonical URL carries no query. `?ref=` (a link
+// tag such as li-page) is read in the browser, not here: by
+// app/components/RefCapture.jsx on landing and by the form when it sends, so
+// the tag never reaches the rendered page.
 
 const PATH = "/start-a-project"
 
